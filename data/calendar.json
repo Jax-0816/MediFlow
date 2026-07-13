@@ -1,4 +1,16 @@
 [
-  { "id": "cal-1", "title": "AI 智能体实战指南", "date": "2026-07-15", "channel": "公众号", "status": "待发布" },
-  { "id": "cal-2", "title": "评论区选题方法", "date": "2026-07-17", "channel": "小红书", "status": "草稿" }
+  {
+    "id": "cal-1",
+    "title": "AI 智能体实战指南",
+    "date": "2026-07-15",
+    "channel": "公众号",
+    "status": "待发布"
+  },
+  {
+    "id": "cal-2",
+    "title": "评论区选题方法",
+    "date": "2026-07-17",
+    "channel": "小红书",
+    "status": "草稿"
+  }
 ]
