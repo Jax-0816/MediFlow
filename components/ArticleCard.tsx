@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import type { Article } from "@/lib/schemas";
+export function ArticleCard({article,index=0}:{article:Article,index?:number}){return <article className={`article-card tone-${index%3}`}><div className="card-art"><span>{String(index+1).padStart(2,"0")}</span><i/><b>{article.category}</b></div><div className="card-body"><div className="card-tags">{article.tags.slice(0,2).map(t=><span key={t}>#{t}</span>)}</div><h3><Link href={`/articles/${article.slug}`}>{article.title}</Link></h3><p>{article.summary}</p><div className="card-foot"><time>{new Date(article.publishedAt).toLocaleDateString("zh-CN",{month:"long",day:"numeric"})}</time><Link aria-label="阅读" href={`/articles/${article.slug}`}><ArrowUpRight size={18}/></Link></div></div></article>}
