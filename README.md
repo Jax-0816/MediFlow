@@ -41,7 +41,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ```text
 content/
-  articles/                 # 每篇文章一个 Markdown 文件
+  articles/posts/           # 每篇文章一个 Markdown 文件，可单独复制同步
   skills/<slug>/            # 每个 Skill 一个独立目录
     SKILL.md
     examples/
