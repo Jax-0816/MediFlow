@@ -5,8 +5,8 @@ import test from "node:test";
 test("public content is separated from drafts and secrets", async () => {
   const [home, published, draft, envExample] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../content/articles/ai-commerce-agent-playbook.md", import.meta.url), "utf8"),
-    readFile(new URL("../content/articles/private-domain-ai-workflow.md", import.meta.url), "utf8"),
+    readFile(new URL("../content/articles/posts/ai-commerce-agent-playbook.md", import.meta.url), "utf8"),
+    readFile(new URL("../content/articles/posts/private-domain-ai-workflow.md", import.meta.url), "utf8"),
     readFile(new URL("../.env.example", import.meta.url), "utf8"),
   ]);
   assert.match(home, /listArticles\(\)/);

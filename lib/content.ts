@@ -6,7 +6,7 @@ import { articleSchema, skillSchema, type Article, type Skill } from "./schemas"
 import { isPublished, safeJoin } from "./security";
 
 const ROOT = process.cwd();
-const ARTICLES = path.join(ROOT, "content/articles");
+const ARTICLES = path.join(ROOT, "content/articles/posts");
 const SKILLS = path.join(ROOT, "content/skills");
 const DATA = path.join(ROOT, "data");
 
