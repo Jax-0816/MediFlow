@@ -2,8 +2,8 @@ import { cleanCandidates } from "./cleaners/index.js";
 import { collectTrendCandidates } from "./collectors/index.js";
 import { analyzeCollectedTrends } from "./analyzers/index.js";
 
-export async function runTrendCollection(existingTrends = []) {
-  const collected = await collectTrendCandidates();
+export async function runTrendCollection(existingTrends = [], sources) {
+  const collected = await collectTrendCandidates(sources);
   const cleaned = cleanCandidates(collected.candidates, existingTrends);
   const analyzed = await analyzeCollectedTrends(cleaned);
   return {

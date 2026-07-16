@@ -20,7 +20,11 @@ async function writeJson(name, value) {
 const existingTrends = await readJson("trends.json", []);
 const existingTopics = await readJson("topics.json", []);
 const history = await readJson("trend-collections.json", []);
-const result = await runTrendCollection(existingTrends);
+const sources = (process.env.TREND_SOURCES || "AI新闻RSS,GitHub Trending")
+  .split(",")
+  .map((source) => source.trim())
+  .filter(Boolean);
+const result = await runTrendCollection(existingTrends, sources);
 const collection = {
   id: `collection-${Date.now()}`,
   collectedAt: result.collectedAt,

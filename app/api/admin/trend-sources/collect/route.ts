@@ -2,13 +2,15 @@ import { requireAuth } from "@/lib/auth";
 import { readJson, writeJson } from "@/lib/content";
 import { runTrendCollection } from "@/services/trend-engine/index.js";
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
     await requireAuth();
+    const body = await req.json().catch(() => ({}));
+    const sources = Array.isArray(body.sources) ? body.sources : undefined;
     const existingTrends = await readJson("trends.json", []);
     const existingTopics = await readJson("topics.json", []);
     const history = await readJson("trend-collections.json", []);
-    const result = await runTrendCollection(existingTrends);
+    const result = await runTrendCollection(existingTrends, sources);
     const nextTrends = [...result.trends, ...existingTrends];
     const nextTopics = [...result.topics, ...existingTopics];
     const collection = {

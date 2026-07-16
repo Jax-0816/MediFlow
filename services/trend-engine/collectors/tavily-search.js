@@ -1,6 +1,8 @@
 export async function collectTavilySearch() {
   const key = process.env.TAVILY_API_KEY;
-  if (!key) return [];
+  if (!key) {
+    return { skipped: true, reason: "未配置 TAVILY_API_KEY", items: [] };
+  }
   const response = await fetch("https://api.tavily.com/search", {
     method: "POST",
     headers: { "content-type": "application/json" },
