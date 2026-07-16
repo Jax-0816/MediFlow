@@ -52,5 +52,19 @@ export const aiResultSchema = z.object({
   tags: z.array(z.string()).default([]), seoTitle: z.string().default(""), seoDescription: z.string().default(""),
 });
 
+export const trendDirections = ["上涨", "平稳", "下降"] as const;
+export const trendStatuses = ["待分析", "已分析"] as const;
+export const topicStatuses = ["待审核", "已选择", "制作中", "已完成"] as const;
+
+export const trendAnalysisSchema = z.object({
+  summary: z.string().default(""),
+  reason: z.string().default(""),
+  trend: z.string().default(""),
+  audience: z.string().default(""),
+  contentAngles: z.array(z.string()).default([]),
+  score: z.number().min(0).max(100).default(0),
+});
+
 export type Article = z.infer<typeof articleSchema>;
 export type Skill = z.infer<typeof skillSchema>;
+export type TrendAnalysisResult = z.infer<typeof trendAnalysisSchema>;
