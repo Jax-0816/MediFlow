@@ -1,0 +1,29 @@
+[
+  {
+    "id": "trend-openai-new-model-topic-1784191523766-0",
+    "title": "OpenAI发布新模型：新模型技术架构与性能提升解析",
+    "trendId": "trend-openai-new-model",
+    "contentAngle": "新模型技术架构与性能提升解析",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T08:45:23.766Z"
+  },
+  {
+    "id": "trend-openai-new-model-topic-1784191523766-1",
+    "title": "OpenAI发布新模型：新模型在行业应用中的实际案例",
+    "trendId": "trend-openai-new-model",
+    "contentAngle": "新模型在行业应用中的实际案例",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T08:45:23.766Z"
+  },
+  {
+    "id": "trend-openai-new-model-topic-1784191523766-2",
+    "title": "OpenAI发布新模型：与其他主流模型的对比评测",
+    "trendId": "trend-openai-new-model",
+    "contentAngle": "与其他主流模型的对比评测",
+    "aiScore": 95,
+    "status": "已选择",
+    "createdAt": "2026-07-16T08:45:23.766Z"
+  }
+]
