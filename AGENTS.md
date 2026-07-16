@@ -17,6 +17,7 @@
 - API 或权限：`app/api/`、`lib/auth.ts`、`lib/ai.ts`
 - Skill 打包：`scripts/package-skills.mjs`、`content/skills/`
 - 测试：`tests/`、`package.json`
+- Git 分支提交与推送：`docs/GIT_WORKFLOW.md`
 
 如果某个文档或目录不存在，跳过即可，不要为了满足流程强行创建。
 
@@ -103,6 +104,7 @@ MediFlow 是本地优先的 AI 电商自媒体工作台：
 
 ## 8. Git 协作
 
+- 当用户说“按 Git 推送流程执行”时，必须先确认用户同时提供了任务、分支名和提交说明，再完整遵循 `docs/GIT_WORKFLOW.md`；任一项缺失或仍为占位内容时立即停止。
 - 提交前先查看 `git status --short --branch`。
 - 不提交 `.env.local`、密钥、口令或本地缓存。
 - 若用户要求提交，提交信息应简短说明业务变化。
