@@ -30,6 +30,19 @@ body{overflow-x:hidden}
 @media(max-width:1050px){.trend-sources>div:nth-child(2),.source-group>div{grid-template-columns:1fr}.trend-add,.trend-grid{grid-template-columns:1fr}.topic-head{display:none}.topic-row{grid-template-columns:1fr 90px}.topic-row span:nth-of-type(1),.topic-row span:nth-of-type(2){grid-column:1/-1}.topic-row select,.topic-row button{width:100%}}
 @media(max-width:600px){.trend-radar>button{grid-template-columns:1fr 48px}.trend-radar em,.trend-radar i{grid-column:auto}.analysis-result dl{grid-template-columns:1fr}.topic-row{grid-template-columns:1fr}}
 
+.trend-radar-actions{display:flex;align-items:center;gap:10px}
+.trend-radar-actions button{border:1px solid var(--admin-line,var(--line));background:transparent;color:var(--admin-ink,var(--ink));padding:7px 9px;display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer}
+.trend-radar .card-heading{align-items:flex-start;gap:12px;flex-direction:column}
+.trend-radar .card-heading h2{min-width:0}
+.trend-radar-actions{margin-left:0;min-width:0;width:100%;justify-content:flex-start;flex-wrap:wrap}
+.trend-radar.collapsed{gap:0}
+.trend-radar-summary{border:1px solid var(--admin-line,var(--line));background:rgba(140,116,95,.06);padding:13px;display:grid;grid-template-columns:minmax(0,1fr) 54px 78px 74px;gap:10px;align-items:center}
+.trend-radar-summary>div{min-width:0}
+.trend-radar-summary b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trend-radar-summary strong{font-family:var(--admin-serif,serif);font-size:32px;font-weight:400;text-align:center;color:var(--admin-ink,var(--ink))}
+.trend-radar-summary.empty{grid-template-columns:auto 1fr;color:var(--admin-stone,var(--muted));font-size:12px}
+@media(max-width:600px){.trend-radar .card-heading{align-items:flex-start;gap:10px}.trend-radar-actions{align-items:flex-end;flex-direction:column;gap:7px}.trend-radar-summary{grid-template-columns:1fr 48px}.trend-radar-summary em,.trend-radar-summary i{grid-column:auto}}
+
 /* Archidomo-inspired private workbench: phase 1 */
 .login-screen,
 .admin-shell{
