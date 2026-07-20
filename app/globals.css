@@ -957,8 +957,8 @@ body{overflow-x:hidden}
 }
 .calendar-overview article{
   min-width:0;
-  min-height:132px;
-  padding:22px;
+  min-height:108px;
+  padding:18px 22px;
   border-right:1px solid var(--admin-line);
   border-bottom:1px solid var(--admin-line);
   background:rgba(252,249,244,.54);
@@ -999,6 +999,7 @@ body{overflow-x:hidden}
 .calendar-layout{
   display:grid;
   grid-template-columns:minmax(0,1fr) 280px;
+  align-items:start;
   gap:22px;
   margin-bottom:22px;
 }
@@ -1015,8 +1016,8 @@ body{overflow-x:hidden}
   background:var(--admin-surface);
 }
 .calendar-lanes header{
-  min-height:78px;
-  padding:18px;
+  min-height:64px;
+  padding:14px 18px;
   border-bottom:1px solid var(--admin-line);
   display:flex;
   align-items:flex-start;
@@ -1044,15 +1045,15 @@ body{overflow-x:hidden}
 .lane-task{
   min-width:0;
   display:grid;
-  grid-template-columns:48px minmax(0,1fr);
+  grid-template-columns:42px minmax(0,1fr);
   gap:12px;
-  padding:16px 18px;
+  padding:12px 18px;
   border-bottom:1px solid var(--admin-line);
 }
 .lane-task:last-child{border-bottom:0}
 .lane-task time{
-  width:48px;
-  height:52px;
+  width:42px;
+  height:46px;
   border:1px solid var(--admin-line);
   display:grid;
   place-content:center;
@@ -1061,7 +1062,7 @@ body{overflow-x:hidden}
 .lane-task time b{
   color:var(--admin-ink);
   font-family:var(--admin-serif);
-  font-size:24px;
+  font-size:21px;
   font-weight:500;
   line-height:.9;
 }
@@ -1096,7 +1097,7 @@ body{overflow-x:hidden}
 .calendar-status.draft{background:rgba(232,222,210,.34)}
 .calendar-lanes p{
   margin:0;
-  padding:24px 18px;
+  padding:18px;
   color:var(--admin-stone);
   font-size:12px;
   line-height:1.65;
@@ -1104,10 +1105,10 @@ body{overflow-x:hidden}
 .calendar-status-panel{
   border:1px solid var(--admin-line);
   background:var(--admin-surface);
-  padding:22px;
+  padding:18px 22px;
 }
 .calendar-status-panel h2{
-  margin:0 0 20px;
+  margin:0 0 14px;
   color:var(--admin-ink);
   font-size:14px;
 }
@@ -1116,7 +1117,7 @@ body{overflow-x:hidden}
   grid-template-columns:64px 1fr 26px;
   align-items:center;
   gap:10px;
-  margin:14px 0;
+  margin:11px 0;
 }
 .calendar-status-panel span{
   color:var(--admin-ink-soft);
@@ -1142,12 +1143,12 @@ body{overflow-x:hidden}
   text-align:right;
 }
 .calendar-status-panel p{
-  margin:22px 0 0;
-  padding-top:18px;
+  margin:16px 0 0;
+  padding-top:14px;
   border-top:1px solid var(--admin-line);
   color:var(--admin-ink-soft);
   font-size:12px;
-  line-height:1.65;
+  line-height:1.55;
   display:flex;
   gap:8px;
 }
