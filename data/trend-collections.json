@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "collection-1784196622523",
+    "collectedAt": "2026-07-16T10:10:22.523Z",
+    "collectedCount": 27,
+    "addedCount": 27,
+    "topicCount": 81,
+    "sources": [
+      {
+        "name": "AI新闻RSS",
+        "status": "ok",
+        "count": 10
+      },
+      {
+        "name": "GitHub Trending",
+        "status": "ok",
+        "count": 10
+      },
+      {
+        "name": "Product Hunt",
+        "status": "disabled",
+        "count": 0
+      },
+      {
+        "name": "Tavily搜索",
+        "status": "ok",
+        "count": 7
+      }
+    ],
+    "analysisErrors": []
+  }
+]
