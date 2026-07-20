@@ -1,5 +1,761 @@
 [
   {
+    "id": "87d40bed-3696-4415-8ab2-914b37c17a9a-topic-1784260006695-0",
+    "title": "AI代理在执行任务时可能误用危险命令，导致数据丢失或系统损坏，开发者关注防止此类事故。：如何集成dcg到AI工作流中以防止危险命令",
+    "trendId": "87d40bed-3696-4415-8ab2-914b37c17a9a",
+    "contentAngle": "如何集成dcg到AI工作流中以防止危险命令",
+    "aiScore": 85,
+    "status": "待审核",
+    "createdAt": "2026-07-17T03:46:46.695Z"
+  },
+  {
+    "id": "87d40bed-3696-4415-8ab2-914b37c17a9a-topic-1784260006695-1",
+    "title": "AI代理在执行任务时可能误用危险命令，导致数据丢失或系统损坏，开发者关注防止此类事故。：AI代理误用危险命令的典型案例及防范策略",
+    "trendId": "87d40bed-3696-4415-8ab2-914b37c17a9a",
+    "contentAngle": "AI代理误用危险命令的典型案例及防范策略",
+    "aiScore": 85,
+    "status": "待审核",
+    "createdAt": "2026-07-17T03:46:46.695Z"
+  },
+  {
+    "id": "87d40bed-3696-4415-8ab2-914b37c17a9a-topic-1784260006695-2",
+    "title": "AI代理在执行任务时可能误用危险命令，导致数据丢失或系统损坏，开发者关注防止此类事故。：构建安全AI代理的五大最佳实践",
+    "trendId": "87d40bed-3696-4415-8ab2-914b37c17a9a",
+    "contentAngle": "构建安全AI代理的五大最佳实践",
+    "aiScore": 85,
+    "status": "已选择",
+    "createdAt": "2026-07-17T03:46:46.695Z"
+  },
+  {
+    "id": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action-topic-1784196525954-0",
+    "title": "The US is advancing AI safety through state and federal action：反向联邦主义：州级AI立法如何影响全国框架",
+    "trendId": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action",
+    "contentAngle": "反向联邦主义：州级AI立法如何影响全国框架",
+    "aiScore": 88,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:45.954Z"
+  },
+  {
+    "id": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action-topic-1784196525954-1",
+    "title": "The US is advancing AI safety through state and federal action：OpenAI治理策略解析：安全与创新的平衡",
+    "trendId": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action",
+    "contentAngle": "OpenAI治理策略解析：安全与创新的平衡",
+    "aiScore": 88,
+    "status": "已选择",
+    "createdAt": "2026-07-16T10:08:45.954Z"
+  },
+  {
+    "id": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action-topic-1784196525954-2",
+    "title": "The US is advancing AI safety through state and federal action：从州到联邦：AI监管路径的国际比较",
+    "trendId": "trend-the-us-is-advancing-ai-safety-through-state-and-federal-action",
+    "contentAngle": "从州到联邦：AI监管路径的国际比较",
+    "aiScore": 88,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:45.954Z"
+  },
+  {
+    "id": "trend-gpt-red-unlocking-self-improvement-for-robustness-topic-1784196528645-0",
+    "title": "GPT-Red: Unlocking Self-Improvement for Robustness：GPT-Red的技术原理与自对弈机制详解",
+    "trendId": "trend-gpt-red-unlocking-self-improvement-for-robustness",
+    "contentAngle": "GPT-Red的技术原理与自对弈机制详解",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:48.645Z"
+  },
+  {
+    "id": "trend-gpt-red-unlocking-self-improvement-for-robustness-topic-1784196528645-1",
+    "title": "GPT-Red: Unlocking Self-Improvement for Robustness：如何应用GPT-Red提升企业AI模型安全性",
+    "trendId": "trend-gpt-red-unlocking-self-improvement-for-robustness",
+    "contentAngle": "如何应用GPT-Red提升企业AI模型安全性",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:48.645Z"
+  },
+  {
+    "id": "trend-gpt-red-unlocking-self-improvement-for-robustness-topic-1784196528645-2",
+    "title": "GPT-Red: Unlocking Self-Improvement for Robustness：GPT-Red与传统红队测试的对比分析",
+    "trendId": "trend-gpt-red-unlocking-self-improvement-for-robustness",
+    "contentAngle": "GPT-Red与传统红队测试的对比分析",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:48.645Z"
+  },
+  {
+    "id": "trend-how-to-manage-ai-investments-in-the-agentic-era-topic-1784196532563-0",
+    "title": "How to manage AI investments in the agentic era：代理式AI投资的ROI度量方法：如何定义和计算每美元有效工作",
+    "trendId": "trend-how-to-manage-ai-investments-in-the-agentic-era",
+    "contentAngle": "代理式AI投资的ROI度量方法：如何定义和计算每美元有效工作",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:52.563Z"
+  },
+  {
+    "id": "trend-how-to-manage-ai-investments-in-the-agentic-era-topic-1784196532563-1",
+    "title": "How to manage AI investments in the agentic era：提升AI工作效率的实战策略：从部署到优化的关键步骤",
+    "trendId": "trend-how-to-manage-ai-investments-in-the-agentic-era",
+    "contentAngle": "提升AI工作效率的实战策略：从部署到优化的关键步骤",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:52.563Z"
+  },
+  {
+    "id": "trend-how-to-manage-ai-investments-in-the-agentic-era-topic-1784196532563-2",
+    "title": "How to manage AI investments in the agentic era：规模化高价值工作流的案例与避坑指南",
+    "trendId": "trend-how-to-manage-ai-investments-in-the-agentic-era",
+    "contentAngle": "规模化高价值工作流的案例与避坑指南",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:52.563Z"
+  },
+  {
+    "id": "trend-how-sales-teams-use-chatgpt-work-topic-1784196536323-0",
+    "title": "How sales teams use ChatGPT Work：销售文档自动化最佳实践：如何用ChatGPT Work生成管道简报和会议准备包",
+    "trendId": "trend-how-sales-teams-use-chatgpt-work",
+    "contentAngle": "销售文档自动化最佳实践：如何用ChatGPT Work生成管道简报和会议准备包",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:56.323Z"
+  },
+  {
+    "id": "trend-how-sales-teams-use-chatgpt-work-topic-1784196536323-1",
+    "title": "How sales teams use ChatGPT Work：ChatGPT Work在销售流程中的应用案例：从预测审查到账户计划",
+    "trendId": "trend-how-sales-teams-use-chatgpt-work",
+    "contentAngle": "ChatGPT Work在销售流程中的应用案例：从预测审查到账户计划",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:56.323Z"
+  },
+  {
+    "id": "trend-how-sales-teams-use-chatgpt-work-topic-1784196536323-2",
+    "title": "How sales teams use ChatGPT Work：如何用AI提升销售团队效率：停滞交易诊断与后续行动",
+    "trendId": "trend-how-sales-teams-use-chatgpt-work",
+    "contentAngle": "如何用AI提升销售团队效率：停滞交易诊断与后续行动",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:56.323Z"
+  },
+  {
+    "id": "trend-how-data-science-teams-use-chatgpt-work-topic-1784196539677-0",
+    "title": "How data science teams use ChatGPT Work：ChatGPT Work 在数据科学中的具体使用流程与技巧",
+    "trendId": "trend-how-data-science-teams-use-chatgpt-work",
+    "contentAngle": "ChatGPT Work 在数据科学中的具体使用流程与技巧",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:59.677Z"
+  },
+  {
+    "id": "trend-how-data-science-teams-use-chatgpt-work-topic-1784196539677-1",
+    "title": "How data science teams use ChatGPT Work：与传统数据分析工具（如 Tableau）的对比与融合",
+    "trendId": "trend-how-data-science-teams-use-chatgpt-work",
+    "contentAngle": "与传统数据分析工具（如 Tableau）的对比与融合",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:59.677Z"
+  },
+  {
+    "id": "trend-how-data-science-teams-use-chatgpt-work-topic-1784196539677-2",
+    "title": "How data science teams use ChatGPT Work：企业部署 ChatGPT Work 的注意事项与最佳实践",
+    "trendId": "trend-how-data-science-teams-use-chatgpt-work",
+    "contentAngle": "企业部署 ChatGPT Work 的注意事项与最佳实践",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:08:59.677Z"
+  },
+  {
+    "id": "trend-celebrating-25-years-of-visual-search-innovation-topic-1784196543810-0",
+    "title": "Celebrating 25 years of visual search innovation：视觉搜索从0到1：Google Images 25年技术演进与AI融合",
+    "trendId": "trend-celebrating-25-years-of-visual-search-innovation",
+    "contentAngle": "视觉搜索从0到1：Google Images 25年技术演进与AI融合",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:03.810Z"
+  },
+  {
+    "id": "trend-celebrating-25-years-of-visual-search-innovation-topic-1784196543810-1",
+    "title": "Celebrating 25 years of visual search innovation：AI重塑视觉搜索：多模态、零样本学习与图像生成能力",
+    "trendId": "trend-celebrating-25-years-of-visual-search-innovation",
+    "contentAngle": "AI重塑视觉搜索：多模态、零样本学习与图像生成能力",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:03.810Z"
+  },
+  {
+    "id": "trend-celebrating-25-years-of-visual-search-innovation-topic-1784196543810-2",
+    "title": "Celebrating 25 years of visual search innovation：Google新功能深度解析：如何利用AI提升图像探索与创作效率",
+    "trendId": "trend-celebrating-25-years-of-visual-search-innovation",
+    "contentAngle": "Google新功能深度解析：如何利用AI提升图像探索与创作效率",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:03.810Z"
+  },
+  {
+    "id": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m-topic-1784196548102-0",
+    "title": "Expanding Managed Agents in Gemini API: background tasks, remote MCP and more：如何利用Gemini Managed Agents构建后台任务驱动的AI应用",
+    "trendId": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m",
+    "contentAngle": "如何利用Gemini Managed Agents构建后台任务驱动的AI应用",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:08.102Z"
+  },
+  {
+    "id": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m-topic-1784196548102-1",
+    "title": "Expanding Managed Agents in Gemini API: background tasks, remote MCP and more：远程MCP在跨系统协作中的实践与优势",
+    "trendId": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m",
+    "contentAngle": "远程MCP在跨系统协作中的实践与优势",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:08.102Z"
+  },
+  {
+    "id": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m-topic-1784196548102-2",
+    "title": "Expanding Managed Agents in Gemini API: background tasks, remote MCP and more：从实验到生产：Managed Agents的最佳部署策略",
+    "trendId": "trend-expanding-managed-agents-in-gemini-api-background-tasks-remote-mcp-and-m",
+    "contentAngle": "从实验到生产：Managed Agents的最佳部署策略",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:08.102Z"
+  },
+  {
+    "id": "trend-the-latest-ai-news-we-announced-in-june-2026-topic-1784196552192-0",
+    "title": "The latest AI news we announced in June 2026：深度解读谷歌6月AI更新中的亮点技术",
+    "trendId": "trend-the-latest-ai-news-we-announced-in-june-2026",
+    "contentAngle": "深度解读谷歌6月AI更新中的亮点技术",
+    "aiScore": 89,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:12.192Z"
+  },
+  {
+    "id": "trend-the-latest-ai-news-we-announced-in-june-2026-topic-1784196552192-1",
+    "title": "The latest AI news we announced in June 2026：对比谷歌与其他厂商（如OpenAI、微软）的AI战略差异",
+    "trendId": "trend-the-latest-ai-news-we-announced-in-june-2026",
+    "contentAngle": "对比谷歌与其他厂商（如OpenAI、微软）的AI战略差异",
+    "aiScore": 89,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:12.192Z"
+  },
+  {
+    "id": "trend-the-latest-ai-news-we-announced-in-june-2026-topic-1784196552192-2",
+    "title": "The latest AI news we announced in June 2026：分析这些更新对开发者和行业生态的影响",
+    "trendId": "trend-the-latest-ai-news-we-announced-in-june-2026",
+    "contentAngle": "分析这些更新对开发者和行业生态的影响",
+    "aiScore": 89,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:12.192Z"
+  },
+  {
+    "id": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office-topic-1784196555385-0",
+    "title": "New York City educators and industry leaders gathered at Google’s offices to shape the future of AI in classrooms.：AI课堂应用真实案例解析",
+    "trendId": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office",
+    "contentAngle": "AI课堂应用真实案例解析",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:15.385Z"
+  },
+  {
+    "id": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office-topic-1784196555385-1",
+    "title": "New York City educators and industry leaders gathered at Google’s offices to shape the future of AI in classrooms.：教师如何与AI工具高效协作",
+    "trendId": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office",
+    "contentAngle": "教师如何与AI工具高效协作",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:15.385Z"
+  },
+  {
+    "id": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office-topic-1784196555385-2",
+    "title": "New York City educators and industry leaders gathered at Google’s offices to shape the future of AI in classrooms.：AI教育中的伦理与数据隐私挑战",
+    "trendId": "trend-new-york-city-educators-and-industry-leaders-gathered-at-google-s-office",
+    "contentAngle": "AI教育中的伦理与数据隐私挑战",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:15.385Z"
+  },
+  {
+    "id": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra-topic-1784196558608-0",
+    "title": "Unlocking Britain’s next era of productivity: Building a nation of AI trailblazers：英国AI经济影响报告核心数据解读",
+    "trendId": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra",
+    "contentAngle": "英国AI经济影响报告核心数据解读",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:18.608Z"
+  },
+  {
+    "id": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra-topic-1784196558608-1",
+    "title": "Unlocking Britain’s next era of productivity: Building a nation of AI trailblazers：AI提升生产力的行业案例",
+    "trendId": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra",
+    "contentAngle": "AI提升生产力的行业案例",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:18.608Z"
+  },
+  {
+    "id": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra-topic-1784196558608-2",
+    "title": "Unlocking Britain’s next era of productivity: Building a nation of AI trailblazers：如何培养下一代AI人才",
+    "trendId": "trend-unlocking-britain-s-next-era-of-productivity-building-a-nation-of-ai-tra",
+    "contentAngle": "如何培养下一代AI人才",
+    "aiScore": 93,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:18.608Z"
+  },
+  {
+    "id": "trend-github-trending-opencut-app-opencut-topic-1784196562162-0",
+    "title": "GitHub Trending：OpenCut-app/OpenCut：OpenCut vs CapCut：功能对比与使用体验分析",
+    "trendId": "trend-github-trending-opencut-app-opencut",
+    "contentAngle": "OpenCut vs CapCut：功能对比与使用体验分析",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:22.162Z"
+  },
+  {
+    "id": "trend-github-trending-opencut-app-opencut-topic-1784196562162-1",
+    "title": "GitHub Trending：OpenCut-app/OpenCut：如何利用 OpenCut 的 AI 特性提升视频编辑效率",
+    "trendId": "trend-github-trending-opencut-app-opencut",
+    "contentAngle": "如何利用 OpenCut 的 AI 特性提升视频编辑效率",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:22.162Z"
+  },
+  {
+    "id": "trend-github-trending-opencut-app-opencut-topic-1784196562162-2",
+    "title": "GitHub Trending：OpenCut-app/OpenCut：开源视频编辑工具的未来：OpenCut 的潜力与社区贡献指南",
+    "trendId": "trend-github-trending-opencut-app-opencut",
+    "contentAngle": "开源视频编辑工具的未来：OpenCut 的潜力与社区贡献指南",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:22.162Z"
+  },
+  {
+    "id": "trend-github-trending-nutlope-hallmark-topic-1784196566138-0",
+    "title": "GitHub Trending：Nutlope/hallmark：如何用CSS技巧提升AI生成界面的设计质量",
+    "trendId": "trend-github-trending-nutlope-hallmark",
+    "contentAngle": "如何用CSS技巧提升AI生成界面的设计质量",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:26.138Z"
+  },
+  {
+    "id": "trend-github-trending-nutlope-hallmark-topic-1784196566138-1",
+    "title": "GitHub Trending：Nutlope/hallmark：反AI垃圾：高效提示词设计模式",
+    "trendId": "trend-github-trending-nutlope-hallmark",
+    "contentAngle": "反AI垃圾：高效提示词设计模式",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:26.138Z"
+  },
+  {
+    "id": "trend-github-trending-nutlope-hallmark-topic-1784196566138-2",
+    "title": "GitHub Trending：Nutlope/hallmark：AI编码工具中的设计陷阱与解决方案",
+    "trendId": "trend-github-trending-nutlope-hallmark",
+    "contentAngle": "AI编码工具中的设计陷阱与解决方案",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:26.138Z"
+  },
+  {
+    "id": "trend-github-trending-mattpocock-skills-topic-1784196569586-0",
+    "title": "GitHub Trending：mattpocock/skills：如何利用mattpocock/skills提升编程效率？",
+    "trendId": "trend-github-trending-mattpocock-skills",
+    "contentAngle": "如何利用mattpocock/skills提升编程效率？",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:29.586Z"
+  },
+  {
+    "id": "trend-github-trending-mattpocock-skills-topic-1784196569586-1",
+    "title": "GitHub Trending：mattpocock/skills：从.claude目录看AI技能集的最佳实践",
+    "trendId": "trend-github-trending-mattpocock-skills",
+    "contentAngle": "从.claude目录看AI技能集的最佳实践",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:29.586Z"
+  },
+  {
+    "id": "trend-github-trending-mattpocock-skills-topic-1784196569586-2",
+    "title": "GitHub Trending：mattpocock/skills：开源项目mattpocock/skills深度解析：安装与配置指南",
+    "trendId": "trend-github-trending-mattpocock-skills",
+    "contentAngle": "开源项目mattpocock/skills深度解析：安装与配置指南",
+    "aiScore": 92,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:29.586Z"
+  },
+  {
+    "id": "trend-github-trending-moeru-ai-airi-topic-1784196574401-0",
+    "title": "GitHub Trending：moeru-ai/airi：深度解析airi的技术架构与自托管优势",
+    "trendId": "trend-github-trending-moeru-ai-airi",
+    "contentAngle": "深度解析airi的技术架构与自托管优势",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:34.401Z"
+  },
+  {
+    "id": "trend-github-trending-moeru-ai-airi-topic-1784196574401-1",
+    "title": "GitHub Trending：moeru-ai/airi：对比分析airi与商业AI伴侣（如Character.AI）的差异化",
+    "trendId": "trend-github-trending-moeru-ai-airi",
+    "contentAngle": "对比分析airi与商业AI伴侣（如Character.AI）的差异化",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:34.401Z"
+  },
+  {
+    "id": "trend-github-trending-moeru-ai-airi-topic-1784196574401-2",
+    "title": "GitHub Trending：moeru-ai/airi：手把手教程：如何部署并使用airi实现实时语音聊天和游戏控制",
+    "trendId": "trend-github-trending-moeru-ai-airi",
+    "contentAngle": "手把手教程：如何部署并使用airi实现实时语音聊天和游戏控制",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:34.401Z"
+  },
+  {
+    "id": "trend-github-trending-dicklesworthstone-destructive-command-guard-topic-1784196577533-0",
+    "title": "GitHub Trending：Dicklesworthstone/destructive_command_guard：dcg的工作原理与Rust实现优势",
+    "trendId": "trend-github-trending-dicklesworthstone-destructive-command-guard",
+    "contentAngle": "dcg的工作原理与Rust实现优势",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:37.533Z"
+  },
+  {
+    "id": "trend-github-trending-dicklesworthstone-destructive-command-guard-topic-1784196577533-1",
+    "title": "GitHub Trending：Dicklesworthstone/destructive_command_guard：如何集成dcg到AI代理工作流",
+    "trendId": "trend-github-trending-dicklesworthstone-destructive-command-guard",
+    "contentAngle": "如何集成dcg到AI代理工作流",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:37.533Z"
+  },
+  {
+    "id": "trend-github-trending-dicklesworthstone-destructive-command-guard-topic-1784196577533-2",
+    "title": "GitHub Trending：Dicklesworthstone/destructive_command_guard：对比其他AI命令防护方案",
+    "trendId": "trend-github-trending-dicklesworthstone-destructive-command-guard",
+    "contentAngle": "对比其他AI命令防护方案",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:37.533Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-vibe-trading-topic-1784196581053-0",
+    "title": "GitHub Trending：HKUDS/Vibe-Trading：Vibe-Trading的核心功能与技术架构解析",
+    "trendId": "trend-github-trending-hkuds-vibe-trading",
+    "contentAngle": "Vibe-Trading的核心功能与技术架构解析",
+    "aiScore": 85,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:41.053Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-vibe-trading-topic-1784196581053-1",
+    "title": "GitHub Trending：HKUDS/Vibe-Trading：如何快速部署并试用你的个人交易代理",
+    "trendId": "trend-github-trending-hkuds-vibe-trading",
+    "contentAngle": "如何快速部署并试用你的个人交易代理",
+    "aiScore": 85,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:41.053Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-vibe-trading-topic-1784196581053-2",
+    "title": "GitHub Trending：HKUDS/Vibe-Trading：Vibe-Trading与其他AI交易开源项目的对比分析",
+    "trendId": "trend-github-trending-hkuds-vibe-trading",
+    "contentAngle": "Vibe-Trading与其他AI交易开源项目的对比分析",
+    "aiScore": 85,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:41.053Z"
+  },
+  {
+    "id": "trend-github-trending-openinterpreter-openinterpreter-topic-1784196585514-0",
+    "title": "GitHub Trending：openinterpreter/openinterpreter：深度解析openinterpreter的技术架构与Rust优势",
+    "trendId": "trend-github-trending-openinterpreter-openinterpreter",
+    "contentAngle": "深度解析openinterpreter的技术架构与Rust优势",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:45.514Z"
+  },
+  {
+    "id": "trend-github-trending-openinterpreter-openinterpreter-topic-1784196585514-1",
+    "title": "GitHub Trending：openinterpreter/openinterpreter：对比openinterpreter与主流AI编程助手（如GitHub Copilot）的性价比与适用场景",
+    "trendId": "trend-github-trending-openinterpreter-openinterpreter",
+    "contentAngle": "对比openinterpreter与主流AI编程助手（如GitHub Copilot）的性价比与适用场景",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:45.514Z"
+  },
+  {
+    "id": "trend-github-trending-openinterpreter-openinterpreter-topic-1784196585514-2",
+    "title": "GitHub Trending：openinterpreter/openinterpreter：实战教程：使用openinterpreter配合开源模型搭建个人AI编码代理",
+    "trendId": "trend-github-trending-openinterpreter-openinterpreter",
+    "contentAngle": "实战教程：使用openinterpreter配合开源模型搭建个人AI编码代理",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:45.514Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-deeptutor-topic-1784196588728-0",
+    "title": "GitHub Trending：HKUDS/DeepTutor：DeepTutor如何实现终身个性化辅导？技术原理与架构解析",
+    "trendId": "trend-github-trending-hkuds-deeptutor",
+    "contentAngle": "DeepTutor如何实现终身个性化辅导？技术原理与架构解析",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:48.728Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-deeptutor-topic-1784196588728-1",
+    "title": "GitHub Trending：HKUDS/DeepTutor：开源AI辅导工具对比：DeepTutor vs 其他教育AI项目",
+    "trendId": "trend-github-trending-hkuds-deeptutor",
+    "contentAngle": "开源AI辅导工具对比：DeepTutor vs 其他教育AI项目",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:48.728Z"
+  },
+  {
+    "id": "trend-github-trending-hkuds-deeptutor-topic-1784196588728-2",
+    "title": "GitHub Trending：HKUDS/DeepTutor：实践指南：如何用DeepTutor搭建自己的自适应学习系统",
+    "trendId": "trend-github-trending-hkuds-deeptutor",
+    "contentAngle": "实践指南：如何用DeepTutor搭建自己的自适应学习系统",
+    "aiScore": 95,
+    "status": "已选择",
+    "createdAt": "2026-07-16T10:09:48.728Z"
+  },
+  {
+    "id": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium-topic-1784196591973-0",
+    "title": "GitHub Trending：HenryNdubuaku/maths-cs-ai-compendium：项目核心内容与学习路径解析",
+    "trendId": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium",
+    "contentAngle": "项目核心内容与学习路径解析",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:51.973Z"
+  },
+  {
+    "id": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium-topic-1784196591973-1",
+    "title": "GitHub Trending：HenryNdubuaku/maths-cs-ai-compendium：如何利用该资源高效入门AI/ML",
+    "trendId": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium",
+    "contentAngle": "如何利用该资源高效入门AI/ML",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:51.973Z"
+  },
+  {
+    "id": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium-topic-1784196591973-2",
+    "title": "GitHub Trending：HenryNdubuaku/maths-cs-ai-compendium：与其他热门AI学习资源的对比分析",
+    "trendId": "trend-github-trending-henryndubuaku-maths-cs-ai-compendium",
+    "contentAngle": "与其他热门AI学习资源的对比分析",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:51.973Z"
+  },
+  {
+    "id": "trend-github-trending-injaneity-pi-computer-use-topic-1784196596136-0",
+    "title": "GitHub Trending：injaneity/pi-computer-use：如何用树莓派+AI控制电脑应用：分步教程",
+    "trendId": "trend-github-trending-injaneity-pi-computer-use",
+    "contentAngle": "如何用树莓派+AI控制电脑应用：分步教程",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:56.136Z"
+  },
+  {
+    "id": "trend-github-trending-injaneity-pi-computer-use-topic-1784196596136-1",
+    "title": "GitHub Trending：injaneity/pi-computer-use：开源项目浅析：pi-computer-use 的技术架构",
+    "trendId": "trend-github-trending-injaneity-pi-computer-use",
+    "contentAngle": "开源项目浅析：pi-computer-use 的技术架构",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:56.136Z"
+  },
+  {
+    "id": "trend-github-trending-injaneity-pi-computer-use-topic-1784196596136-2",
+    "title": "GitHub Trending：injaneity/pi-computer-use：AI代理的未来：从桌面控制到智能家居集成",
+    "trendId": "trend-github-trending-injaneity-pi-computer-use",
+    "contentAngle": "AI代理的未来：从桌面控制到智能家居集成",
+    "aiScore": 95,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:56.136Z"
+  },
+  {
+    "id": "trend-tavily搜索-all-of-ai-s-new-models-and-tools-topic-1784196599229-0",
+    "title": "Tavily搜索：All of AI's New Models and Tools：新模型对比：GLM 5.1 vs Meta Muse在编码与多模态任务上的表现分析",
+    "trendId": "trend-tavily搜索-all-of-ai-s-new-models-and-tools",
+    "contentAngle": "新模型对比：GLM 5.1 vs Meta Muse在编码与多模态任务上的表现分析",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:59.229Z"
+  },
+  {
+    "id": "trend-tavily搜索-all-of-ai-s-new-models-and-tools-topic-1784196599229-1",
+    "title": "Tavily搜索：All of AI's New Models and Tools：代理工具栈实战：从原型到生产的快速部署指南与挑战",
+    "trendId": "trend-tavily搜索-all-of-ai-s-new-models-and-tools",
+    "contentAngle": "代理工具栈实战：从原型到生产的快速部署指南与挑战",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:59.229Z"
+  },
+  {
+    "id": "trend-tavily搜索-all-of-ai-s-new-models-and-tools-topic-1784196599229-2",
+    "title": "Tavily搜索：All of AI's New Models and Tools：AI安全权衡：Claude/Mythos限制部署背后的治理启示",
+    "trendId": "trend-tavily搜索-all-of-ai-s-new-models-and-tools",
+    "contentAngle": "AI安全权衡：Claude/Mythos限制部署背后的治理启示",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:09:59.229Z"
+  },
+  {
+    "id": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026-topic-1784196604755-0",
+    "title": "Tavily搜索：What's Next in AI: Five Trends to Watch in 2026：2026年AI五大趋势深度解析：代理工作流与多模态模型",
+    "trendId": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026",
+    "contentAngle": "2026年AI五大趋势深度解析：代理工作流与多模态模型",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:04.755Z"
+  },
+  {
+    "id": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026-topic-1784196604755-1",
+    "title": "Tavily搜索：What's Next in AI: Five Trends to Watch in 2026：开放权重模型如何推动企业级AI代理应用落地",
+    "trendId": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026",
+    "contentAngle": "开放权重模型如何推动企业级AI代理应用落地",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:04.755Z"
+  },
+  {
+    "id": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026-topic-1784196604755-2",
+    "title": "Tavily搜索：What's Next in AI: Five Trends to Watch in 2026：从Kimi K2.5看万亿参数模型在代理场景中的实践",
+    "trendId": "trend-tavily搜索-what-s-next-in-ai-five-trends-to-watch-in-2026",
+    "contentAngle": "从Kimi K2.5看万亿参数模型在代理场景中的实践",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:04.755Z"
+  },
+  {
+    "id": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends-topic-1784196608108-0",
+    "title": "Tavily搜索：LangChain State of AI Agents Report: 2024 Trends：报告核心发现：代理落地的主要障碍与解决方案",
+    "trendId": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends",
+    "contentAngle": "报告核心发现：代理落地的主要障碍与解决方案",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:08.108Z"
+  },
+  {
+    "id": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends-topic-1784196608108-1",
+    "title": "Tavily搜索：LangChain State of AI Agents Report: 2024 Trends：企业级代理应用的最佳实践：工具权限与安全控制",
+    "trendId": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends",
+    "contentAngle": "企业级代理应用的最佳实践：工具权限与安全控制",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:08.108Z"
+  },
+  {
+    "id": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends-topic-1784196608108-2",
+    "title": "Tavily搜索：LangChain State of AI Agents Report: 2024 Trends：LangGraph与deepagents：构建可控、长周期代理的技术解析",
+    "trendId": "trend-tavily搜索-langchain-state-of-ai-agents-report-2024-trends",
+    "contentAngle": "LangGraph与deepagents：构建可控、长周期代理的技术解析",
+    "aiScore": 87,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:08.108Z"
+  },
+  {
+    "id": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026-topic-1784196611528-0",
+    "title": "Tavily搜索：Top 13 Agentic AI Trends to Watch in 2026：如何通过实时搜索将AI Agent幻觉率降低35%？",
+    "trendId": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026",
+    "contentAngle": "如何通过实时搜索将AI Agent幻觉率降低35%？",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:11.528Z"
+  },
+  {
+    "id": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026-topic-1784196611528-1",
+    "title": "Tavily搜索：Top 13 Agentic AI Trends to Watch in 2026：长上下文窗口vs实时数据：哪个对Agent准确性更重要？",
+    "trendId": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026",
+    "contentAngle": "长上下文窗口vs实时数据：哪个对Agent准确性更重要？",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:11.528Z"
+  },
+  {
+    "id": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026-topic-1784196611528-2",
+    "title": "Tavily搜索：Top 13 Agentic AI Trends to Watch in 2026：2026年顶级Agent搜索工具横向评测（Brave/Exa/Tavily/Perplexity Sonar）",
+    "trendId": "trend-tavily搜索-top-13-agentic-ai-trends-to-watch-in-2026",
+    "contentAngle": "2026年顶级Agent搜索工具横向评测（Brave/Exa/Tavily/Perplexity Sonar）",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:11.528Z"
+  },
+  {
+    "id": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week-topic-1784196614984-0",
+    "title": "Tavily搜索：AI Agents, OpenClaw & Developer Trends You Should Know This Week ...：Go语言在AI代理开发中的优势及实践案例",
+    "trendId": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week",
+    "contentAngle": "Go语言在AI代理开发中的优势及实践案例",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:14.984Z"
+  },
+  {
+    "id": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week-topic-1784196614984-1",
+    "title": "Tavily搜索：AI Agents, OpenClaw & Developer Trends You Should Know This Week ...：如何用Go构建高性能、可扩展的AI代理",
+    "trendId": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week",
+    "contentAngle": "如何用Go构建高性能、可扩展的AI代理",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:14.984Z"
+  },
+  {
+    "id": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week-topic-1784196614984-2",
+    "title": "Tavily搜索：AI Agents, OpenClaw & Developer Trends You Should Know This Week ...：AI代理生产环境的性能优化与扩展策略",
+    "trendId": "trend-tavily搜索-ai-agents-openclaw-developer-trends-you-should-know-this-week",
+    "contentAngle": "AI代理生产环境的性能优化与扩展策略",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:14.984Z"
+  },
+  {
+    "id": "trend-tavily搜索-the-top-5-ai-trends-for-developers-topic-1784196618507-0",
+    "title": "Tavily搜索：The Top 5 AI Trends for Developers：生成式AI在企业应用中的上下文定制策略",
+    "trendId": "trend-tavily搜索-the-top-5-ai-trends-for-developers",
+    "contentAngle": "生成式AI在企业应用中的上下文定制策略",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:18.507Z"
+  },
+  {
+    "id": "trend-tavily搜索-the-top-5-ai-trends-for-developers-topic-1784196618507-1",
+    "title": "Tavily搜索：The Top 5 AI Trends for Developers：小型语言模型vs大模型：开发者如何选择",
+    "trendId": "trend-tavily搜索-the-top-5-ai-trends-for-developers",
+    "contentAngle": "小型语言模型vs大模型：开发者如何选择",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:18.507Z"
+  },
+  {
+    "id": "trend-tavily搜索-the-top-5-ai-trends-for-developers-topic-1784196618507-2",
+    "title": "Tavily搜索：The Top 5 AI Trends for Developers：从原型到生产：企业AI集成的5个关键实践",
+    "trendId": "trend-tavily搜索-the-top-5-ai-trends-for-developers",
+    "contentAngle": "从原型到生产：企业AI集成的5个关键实践",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:18.507Z"
+  },
+  {
+    "id": "trend-tavily搜索-how-agents-are-transforming-work-topic-1784196622523-0",
+    "title": "Tavily搜索：How agents are transforming work：AI代理在编程与数据处理中的实际应用案例解析",
+    "trendId": "trend-tavily搜索-how-agents-are-transforming-work",
+    "contentAngle": "AI代理在编程与数据处理中的实际应用案例解析",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:22.523Z"
+  },
+  {
+    "id": "trend-tavily搜索-how-agents-are-transforming-work-topic-1784196622523-1",
+    "title": "Tavily搜索：How agents are transforming work：企业部署AI代理的架构设计与风险管控指南",
+    "trendId": "trend-tavily搜索-how-agents-are-transforming-work",
+    "contentAngle": "企业部署AI代理的架构设计与风险管控指南",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:22.523Z"
+  },
+  {
+    "id": "trend-tavily搜索-how-agents-are-transforming-work-topic-1784196622523-2",
+    "title": "Tavily搜索：How agents are transforming work：未来5年工作模式变革：从工具到自主协作伙伴",
+    "trendId": "trend-tavily搜索-how-agents-are-transforming-work",
+    "contentAngle": "未来5年工作模式变革：从工具到自主协作伙伴",
+    "aiScore": 90,
+    "status": "待审核",
+    "createdAt": "2026-07-16T10:10:22.523Z"
+  },
+  {
     "id": "trend-openai-new-model-topic-1784191523766-0",
     "title": "OpenAI发布新模型：新模型技术架构与性能提升解析",
     "trendId": "trend-openai-new-model",
