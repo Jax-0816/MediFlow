@@ -39,6 +39,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ## 内容目录
 
+日常新增或维护 Skill 时，先看根目录的 `SKILLS.md`，里面有完整模板、命名规则和打包命令。
+
 ```text
 content/
   articles/posts/           # 每篇文章一个 Markdown 文件，可单独复制同步

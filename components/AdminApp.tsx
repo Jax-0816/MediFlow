@@ -1,7 +1,7 @@
 "use client";
 import { useCallback,useEffect,useRef,useState } from "react";
 import Link from "next/link";
-import { BarChart3,BookOpen,CalendarDays,Check,ChevronDown,ChevronRight,Clock3,FileText,FolderOpen,GitBranch,Home,Lightbulb,Loader2,LogOut,Menu,Plus,RadioTower,Rss,Search,Settings,Sparkles,Trash2,TrendingUp,WandSparkles,X } from "lucide-react";
+import { BarChart3,BookOpen,CalendarDays,Check,ChevronDown,ChevronRight,Clock3,Download,FileArchive,FileText,FolderOpen,GitBranch,Home,Lightbulb,Loader2,LogOut,Menu,Plus,RadioTower,Rss,Search,Settings,Sparkles,Terminal,Trash2,TrendingUp,Upload,WandSparkles,X } from "lucide-react";
 import { contentStatusLabels,type Article,type Skill } from "@/lib/schemas";
 import { getWorkflowMaxStep,makeDraftSlug,parseAiAngles } from "@/lib/ai-workflow";
 
@@ -153,6 +153,60 @@ function Calendar({items,onChange}:{items:CalendarItem[];onChange:(v:CalendarIte
   function remove(id:string){save(items.filter(item=>item.id!==id))}
   return <><PageTitle eyebrow="PUBLISHING RHYTHM" title="发布日历" copy="用一张排期板看清平台节奏、待发任务和内容缺口。" action={<button className="admin-primary" onClick={addTask}><Plus size={17}/>添加任务</button>}/><section className="calendar-overview" aria-label="发布日历概览"><article><span>下一条待发布</span><b>{nextItem?.title||"暂无待发布任务"}</b><small>{nextItem?`${nextItem.date} · ${nextItem.channel} · ${nextItem.status}`:"添加任务后会显示最近排期"}</small></article><article><span>待发布</span><strong>{items.filter(item=>item.status==="待发布").length}</strong><small>需要最终检查的平台稿</small></article><article><span>草稿</span><strong>{items.filter(item=>item.status==="草稿").length}</strong><small>仍在准备的内容</small></article><article><span>已发布</span><strong>{items.filter(item=>item.status==="已发布").length}</strong><small>本表已完成记录</small></article></section><div className="calendar-layout"><section className="calendar-lanes" aria-label="平台发布节奏">{channels.map(channel=><article key={channel}><header><div><span>{channel}</span><b>{channelCounts.find(item=>item.channel===channel)?.count||0} 个任务</b></div><CalendarDays size={18}/></header><div>{sorted.filter(item=>item.channel===channel).slice(0,4).map(item=><div className="lane-task" key={item.id}><time dateTime={item.date}><b>{item.date.slice(8)}</b><span>{item.date.slice(5,7)}月</span></time><div><b>{item.title}</b><span className={`calendar-status ${item.status==="已发布"?"done":item.status==="待发布"?"ready":"draft"}`}>{item.status}</span></div></div>)}{!items.some(item=>item.channel===channel)&&<p>这个平台还没有排期。</p>}</div></article>)}</section><aside className="calendar-status-panel"><h2>状态分布</h2>{statusCounts.map(item=><div key={item.status}><span>{item.status}</span><i style={{"--value":`${items.length?Math.max(8,(item.count/items.length)*100):0}%`} as React.CSSProperties}/><b>{item.count}</b></div>)}<p><Clock3 size={15}/>建议每条任务在发布前至少保留一次人工复核。</p></aside></div><section className="calendar-board" aria-label="发布任务编辑表"><header><span>日期</span><span>内容任务</span><span>平台</span><span>状态</span><span>操作</span></header>{sorted.map(item=><div key={item.id}><input type="date" value={item.date} onChange={e=>update(item.id,{date:e.target.value})}/><input value={item.title} onChange={e=>update(item.id,{title:e.target.value},false)} onBlur={()=>save(items)} placeholder="输入发布主题"/><select value={item.channel} onChange={e=>update(item.id,{channel:e.target.value})}><option>公众号</option><option>小红书</option><option>知乎</option></select><select value={item.status} onChange={e=>update(item.id,{status:e.target.value})}><option>草稿</option><option>待发布</option><option>已发布</option></select><button className="calendar-delete" onClick={()=>remove(item.id)} aria-label={`删除 ${item.title}`}><Trash2 size={15}/></button></div>)}{!items.length&&<div className="calendar-empty"><CalendarDays/><b>还没有发布任务</b><span>添加第一条任务，开始规划公众号、小红书和知乎的发布节奏。</span><button onClick={addTask}><Plus size={16}/>添加任务</button></div>}</section></>}
 
-function SkillManager({items}:{items:Skill[];onChange:(v:Skill[])=>void}){return <><PageTitle eyebrow="VERSIONED KNOWLEDGE" title="Skill 管理" copy="每个 Skill 都是一个独立、可下载、可版本管理的知识包。"/><div className="skill-admin-grid">{items.map(s=><article key={s.slug}><span>v{s.version}</span><h2>{s.name}</h2><p>{s.summary}</p><div>{s.compatibility.join(" · ")}</div><a href={`/downloads/${s.slug}.zip`} download>下载检查</a></article>)}<article className="new-skill"><Plus/><b>新增 Skill</b><p>在 content/skills 中建立目录与 SKILL.md，工作台会自动识别。</p></article></div></>}
+function SkillManager({items}:{items:Skill[];onChange:(v:Skill[])=>void}){
+  const totalCompatibility=[...new Set(items.flatMap(item=>item.compatibility))];
+  return <>
+    <PageTitle eyebrow="VERSIONED KNOWLEDGE" title="Skill 管理" copy="把可复用的 AI 工作方法沉淀成目录、版本和下载包，不必只依赖 Codex 代写。"/>
+    <section className="skill-console" aria-label="Skill 管理概览">
+      <div className="skill-console-main">
+        <span>本地 Skill 仓库</span>
+        <h2>content/skills</h2>
+        <p>每个子目录就是一个 Skill。只要目录里有 <code>SKILL.md</code>，后台接口会自动读取 front matter 并显示在这里。</p>
+      </div>
+      <div className="skill-console-stats">
+        <article><b>{items.length}</b><span>已识别 Skill</span></article>
+        <article><b>{totalCompatibility.length||0}</b><span>适配环境</span></article>
+        <article><b>zip</b><span>可下载交付</span></article>
+      </div>
+    </section>
+    <div className="skill-admin-layout">
+      <section className="skill-library" aria-label="已安装 Skill">
+        <div className="card-heading"><h2>已安装 Skill</h2><span>{items.length} 个知识包</span></div>
+        <div className="skill-admin-grid">
+          {items.map(s=><article key={s.slug} className="skill-admin-card">
+            <div className="skill-card-topline"><span>v{s.version}</span><em>{s.category}</em></div>
+            <h2>{s.name}</h2>
+            <p>{s.summary}</p>
+            <div className="skill-compatibility">{s.compatibility.map(item=><span key={item}>{item}</span>)}</div>
+            <div className="skill-card-actions">
+              <a href={`/downloads/${s.slug}.zip`} download><Download size={14}/>下载检查</a>
+              <code>{s.slug}</code>
+            </div>
+          </article>)}
+        </div>
+      </section>
+      <aside className="skill-uploader" aria-label="新增 Skill 指引">
+        <div className="skill-uploader-head">
+          <Upload/>
+          <div><span>新增 Skill</span><b>手动放入目录即可</b></div>
+        </div>
+        <ol>
+          <li><span>1</span><p>在 <code>content/skills/你的-skill-slug/</code> 新建文件夹。</p></li>
+          <li><span>2</span><p>把你的 <code>SKILL.md</code> 放进去，可附带 <code>README.md</code>、<code>examples/</code>、脚本或素材。</p></li>
+          <li><span>3</span><p>确保 <code>SKILL.md</code> 顶部有 name、slug、summary、version、updatedAt、status 等字段。</p></li>
+          <li><span>4</span><p>运行打包命令，生成公开下载用的 zip。</p></li>
+        </ol>
+        <div className="skill-command-card">
+          <Terminal size={15}/>
+          <code>npm run skills:pack</code>
+        </div>
+        <div className="skill-note">
+          <FileArchive size={15}/>
+          <p>不是只能靠 Codex 保存。你可以用 Finder、VS Code、GitHub 网页上传，或者解压别人给你的 Skill 包到这个目录。</p>
+        </div>
+      </aside>
+    </div>
+  </>
+}
 function Assets(){const [message,setMessage]=useState("");async function upload(e:React.ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];if(!file)return;const form=new FormData();form.append("file",file);try{const d=await jsonFetch("/api/admin/upload",{method:"POST",body:form});setMessage(`已保存：${d.path}`)}catch(e){setMessage(e instanceof Error?e.message:"上传失败")}}return <><PageTitle eyebrow="MEDIA LIBRARY" title="素材库" copy="图片和附件都保存在仓库中，换电脑也不会丢。"/><label className="upload-zone"><FolderOpen/><b>上传封面或附件</b><span>支持 JPG、PNG、WebP、GIF、PDF，单个文件不超过 8MB</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" onChange={upload}/></label>{message&&<p className="upload-message">{message}</p>}</>}
 function SettingsPanel({gitDirty}:{gitDirty:boolean}){return <><PageTitle eyebrow="SYSTEM" title="设置与同步" copy="敏感配置只留在本机，内容资产通过 Git 安全同步。"/><div className="settings-grid"><section className="admin-card"><h2>环境配置</h2><dl><dt>管理后台</dt><dd>由 ADMIN_PASSWORD 与 SESSION_SECRET 保护</dd><dt>AI 服务</dt><dd>OpenAI 兼容接口，配置保存在 .env.local</dd><dt>生产环境</dt><dd>默认关闭后台和写入接口</dd></dl></section><section className="admin-card"><h2>Git 同步清单</h2><ol><li><Check/>保存并确认内容</li><li className={gitDirty?"current":""}><GitBranch/>在 GitHub Desktop 查看并提交改动</li><li><ChevronRight/>Push 到私有 GitHub 仓库</li><li><ChevronRight/>其他电脑 Pull 后运行 npm install</li></ol></section></div></>}
