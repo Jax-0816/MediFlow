@@ -3,6 +3,41 @@ import type { CalendarItem } from "@/components/admin/workspaces/production/type
 
 export type ArticleLibraryFilter="all"|Article["status"];
 
+export function reconcileSavedArticle(
+  articles:Article[],
+  saved:Article,
+  originalSlug:string,
+):Article[]{
+  const matches=(article:Article)=>
+    article.slug===saved.slug||(Boolean(originalSlug)&&article.slug===originalSlug);
+  const firstMatch=articles.findIndex(matches);
+  if(firstMatch<0)return [saved,...articles];
+
+  const insertionIndex=articles.slice(0,firstMatch).filter(article=>!matches(article)).length;
+  const next=articles.filter(article=>!matches(article));
+  next.splice(insertionIndex,0,saved);
+  return next;
+}
+
+export function getNextEnabledTabId<T extends string>(
+  tabs:readonly {id:T;disabled?:boolean}[],
+  current:T,
+  key:string,
+):T{
+  const enabled=tabs.filter(tab=>!tab.disabled);
+  if(!enabled.length)return current;
+  if(key==="Home")return enabled[0].id;
+  if(key==="End")return enabled[enabled.length-1].id;
+  if(key!=="ArrowLeft"&&key!=="ArrowRight")return current;
+
+  const currentIndex=enabled.findIndex(tab=>tab.id===current);
+  const direction=key==="ArrowRight"?1:-1;
+  const nextIndex=currentIndex<0
+    ?0
+    :(currentIndex+direction+enabled.length)%enabled.length;
+  return enabled[nextIndex].id;
+}
+
 export function filterArticleLibrary(
   articles:Article[],
   filter:ArticleLibraryFilter,

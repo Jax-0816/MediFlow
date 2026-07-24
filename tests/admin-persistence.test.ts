@@ -1,5 +1,6 @@
 import { describe,expect,it,vi } from "vitest";
 import {
+  createSerializedRevisionQueue,
   createVersionedSaveQueue,
   getArticleReturnAction,
   persistThenApply,
@@ -124,5 +125,102 @@ describe("production persistence regressions",()=>{
     expect(getArticleReturnAction("valid-slug",validArticle)).toBe("flush");
     expect(getArticleReturnAction("",{...validArticle,slug:"",title:""})).toBe("close");
     expect(getArticleReturnAction("valid-slug",{...validArticle,title:""})).toBe("block");
+  });
+});
+
+describe("serialized revision queue",()=>{
+  it("persists captured full snapshots in user order",async()=>{
+    const events:string[]=[];
+    let releaseFirst=()=>{};
+    const queue=createSerializedRevisionQueue<string>({
+      persist:async value=>{
+        events.push(`start:${value}`);
+        if(value==="first")await new Promise<void>(resolve=>{
+          releaseFirst=resolve;
+        });
+        events.push(`finish:${value}`);
+      },
+    });
+
+    const first=queue.enqueue("first");
+    const second=queue.enqueue("second");
+    await vi.waitFor(()=>expect(events).toEqual(["start:first"]));
+    releaseFirst();
+
+    await expect(first).resolves.toMatchObject({ok:true,revision:1});
+    await expect(second).resolves.toMatchObject({ok:true,revision:2});
+    expect(events).toEqual([
+      "start:first",
+      "finish:first",
+      "start:second",
+      "finish:second",
+    ]);
+  });
+
+  it("catches an older failed write without invoking latest-failure recovery",async()=>{
+    let rejectFirst:(error:Error)=>void=()=>{};
+    let firstStarted=false;
+    const recover=vi.fn();
+    const queue=createSerializedRevisionQueue<string>({
+      persist:value=>value==="first"
+        ?new Promise<void>((_resolve,reject)=>{
+          firstStarted=true;
+          rejectFirst=reject;
+        })
+        :Promise.resolve(),
+      onLatestFailure:recover,
+    });
+
+    const first=queue.enqueue("first");
+    const second=queue.enqueue("second");
+    await vi.waitFor(()=>expect(firstStarted).toBe(true));
+    rejectFirst(new Error("old write failed"));
+
+    await expect(first).resolves.toMatchObject({ok:false,revision:1,latest:false});
+    await expect(second).resolves.toMatchObject({ok:true,revision:2});
+    expect(recover).not.toHaveBeenCalled();
+  });
+
+  it("lets the latest failure reconcile only while its revision is still current",async()=>{
+    let releaseRecovery=()=>{};
+    const events:string[]=[];
+    const queue=createSerializedRevisionQueue<string>({
+      persist:async value=>{
+        events.push(`persist:${value}`);
+        if(value==="first")throw new Error("latest write failed");
+      },
+      onLatestFailure:async(_error,revision)=>{
+        events.push(`recover:${revision.revision}`);
+        await new Promise<void>(resolve=>{releaseRecovery=resolve});
+        revision.commit(()=>events.push(`reconcile:${revision.revision}`));
+      },
+    });
+
+    const failed=queue.enqueue("first");
+    await vi.waitFor(()=>expect(events).toEqual(["persist:first","recover:1"]));
+    const newer=queue.enqueue("second");
+    releaseRecovery();
+
+    await expect(failed).resolves.toMatchObject({ok:false,revision:1,latest:false});
+    await expect(newer).resolves.toMatchObject({ok:true,revision:2});
+    expect(events).toEqual(["persist:first","recover:1","persist:second"]);
+  });
+
+  it("commits recovery after the latest revision fails",async()=>{
+    const reconciled:string[]=[];
+    const queue=createSerializedRevisionQueue<string>({
+      persist:async()=>{throw new Error("save failed")},
+      onLatestFailure:async(_error,revision)=>{
+        expect(revision.isLatest()).toBe(true);
+        expect(revision.commit(()=>reconciled.push("server snapshot"))).toBe(true);
+      },
+    });
+
+    await expect(queue.enqueue("draft")).resolves.toMatchObject({
+      ok:false,
+      revision:1,
+      latest:true,
+    });
+    expect(reconciled).toEqual(["server snapshot"]);
   });
 });

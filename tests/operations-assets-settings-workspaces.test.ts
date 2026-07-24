@@ -5,6 +5,8 @@ import type { Article } from "@/lib/schemas";
 import type { CalendarItem } from "@/components/admin/workspaces/production/types";
 import {
   filterArticleLibrary,
+  getNextEnabledTabId,
+  reconcileSavedArticle,
   summarizePublishing,
 } from "@/components/admin/workspaces/operations";
 
@@ -50,6 +52,16 @@ describe("publishing workspace migration contracts",()=>{
     expect(calendar).toContain("<option>已发布</option>");
   });
 
+  it("serializes calendar saves and reconciles the latest failed revision visibly",()=>{
+    const calendar=read("components/admin/workspaces/publishing/PublishingCalendar.tsx");
+
+    expect(calendar).toContain("createSerializedRevisionQueue");
+    expect(calendar).toContain('jsonFetch<CalendarResponse>("/api/admin/calendar")');
+    expect(calendar).toContain("revision.commit");
+    expect(calendar).toContain('role="alert"');
+    expect(calendar).toContain("saveError");
+  });
+
   it("keeps the overview and pending queue read-only",()=>{
     const workspace=read("components/admin/workspaces/publishing/PublishingHome.tsx");
 
@@ -91,6 +103,31 @@ describe("asset workspace migration contracts",()=>{
     expect(library).toContain("contentStatusLabels");
     expect(library).toContain('"idea","draft","review","scheduled","published","archived"');
     expect(library).toContain("搜索标题、摘要、标签或正文");
+  });
+
+  it("locks non-article tabs while the article editor is active",()=>{
+    const workspace=read("components/admin/workspaces/assets/AssetHome.tsx");
+    const library=read("components/admin/workspaces/assets/ArticleLibrary.tsx");
+
+    expect(workspace).toContain("onEditingChange={setArticleEditing}");
+    expect(workspace).toContain('disabled={articleEditing&&id!=="articles"}');
+    expect(workspace).toContain('role="status"');
+    expect(workspace).toContain("请先使用编辑器内的“返回”");
+    expect(library).toContain("onEditingChange");
+    expect(library).toContain("reconcileSavedArticle(items,article,originalEditingSlug)");
+  });
+
+  it("implements labelled tab/panel relationships and roving keyboard focus",()=>{
+    const workspace=read("components/admin/workspaces/assets/AssetHome.tsx");
+
+    expect(workspace).toContain('id={`asset-tab-${id}`}');
+    expect(workspace).toContain('aria-controls={`asset-panel-${id}`}');
+    expect(workspace).toContain("tabIndex={section===id?0:-1}");
+    expect(workspace).toContain("getNextEnabledTabId");
+    expect(workspace).toContain("onKeyDown");
+    expect(workspace).toContain('role="tabpanel"');
+    expect(workspace).toContain('id={`asset-panel-${section}`}');
+    expect(workspace).toContain('aria-labelledby={`asset-tab-${section}`}');
   });
 
   it("keeps Skill downloads and repository instructions",()=>{
@@ -206,5 +243,45 @@ describe("operations summary helpers",()=>{
     expect(filterArticleLibrary(articles,"all","审核")).toEqual([articles[1]]);
     expect(filterArticleLibrary(articles,"all","Body for published")).toEqual([articles[3]]);
     expect(filterArticleLibrary(articles,"archived","")).toEqual([]);
+  });
+
+  it("replaces a renamed article and removes stale rows for both original and returned slugs",()=>{
+    const saved={...articles[0],slug:"renamed-draft",title:"Renamed"};
+    const returnedSlugDuplicate={...articles[1],slug:"renamed-draft"};
+
+    expect(reconcileSavedArticle(
+      [articles[0],returnedSlugDuplicate,articles[2]],
+      saved,
+      "older-draft",
+    )).toEqual([saved,articles[2]]);
+  });
+
+  it("prepends a newly saved article when no existing slug matches",()=>{
+    const saved={...articles[0],slug:"brand-new"};
+
+    expect(reconcileSavedArticle(articles,saved,"")).toEqual([saved,...articles]);
+  });
+});
+
+describe("accessible tab navigation helper",()=>{
+  const tabs=[
+    {id:"articles",disabled:false},
+    {id:"media",disabled:true},
+    {id:"skills",disabled:false},
+  ] as const;
+
+  it("wraps ArrowLeft and ArrowRight while skipping disabled tabs",()=>{
+    expect(getNextEnabledTabId(tabs,"articles","ArrowRight")).toBe("skills");
+    expect(getNextEnabledTabId(tabs,"skills","ArrowRight")).toBe("articles");
+    expect(getNextEnabledTabId(tabs,"articles","ArrowLeft")).toBe("skills");
+  });
+
+  it("moves Home and End to the first and last enabled tabs",()=>{
+    expect(getNextEnabledTabId(tabs,"skills","Home")).toBe("articles");
+    expect(getNextEnabledTabId(tabs,"articles","End")).toBe("skills");
+  });
+
+  it("ignores unrelated keys and keeps the current tab",()=>{
+    expect(getNextEnabledTabId(tabs,"articles","Enter")).toBe("articles");
   });
 });

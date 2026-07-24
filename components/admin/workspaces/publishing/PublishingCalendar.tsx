@@ -1,9 +1,13 @@
 "use client";
 
+import { useRef,useState } from "react";
 import { CalendarDays,Clock3,Plus,Trash2 } from "lucide-react";
 import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { jsonFetch } from "@/lib/admin/api-client";
+import { createSerializedRevisionQueue } from "@/lib/admin/persistence";
 import type { CalendarItem } from "@/components/admin/workspaces/production/types";
+
+type CalendarResponse={items:CalendarItem[]};
 
 export function PublishingCalendar({
   items,
@@ -12,6 +16,36 @@ export function PublishingCalendar({
   items:CalendarItem[];
   onChange:(items:CalendarItem[])=>void;
 }){
+  const [saveError,setSaveError]=useState("");
+  const onChangeRef=useRef(onChange);
+  onChangeRef.current=onChange;
+  const [saveQueue]=useState(()=>createSerializedRevisionQueue<CalendarItem[]>({
+    persist:async next=>{
+      await jsonFetch("/api/admin/calendar",{
+        method:"PUT",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({items:next}),
+      });
+    },
+    onLatestFailure:async(cause,revision)=>{
+      revision.commit(()=>setSaveError(
+        `${cause instanceof Error?cause.message:"发布日历保存失败"}，正在从服务器恢复最新数据。`,
+      ));
+      try{
+        const response=await jsonFetch<CalendarResponse>("/api/admin/calendar");
+        revision.commit(()=>{
+          onChangeRef.current(response.items);
+          setSaveError("发布日历保存失败，已恢复服务器中的最新数据，请重试刚才的修改。");
+        });
+      }catch(recoveryCause){
+        revision.commit(()=>setSaveError(
+          `${cause instanceof Error?cause.message:"发布日历保存失败"}；${
+            recoveryCause instanceof Error?recoveryCause.message:"重新加载服务器数据也失败"
+          }。请刷新页面后重试。`,
+        ));
+      }
+    },
+  }));
   const sorted=[...items].sort((left,right)=>left.date.localeCompare(right.date));
   const channels=["公众号","小红书","知乎"];
   const upcoming=sorted.filter(item=>item.status!=="已发布");
@@ -25,13 +59,10 @@ export function PublishingCalendar({
     count:items.filter(item=>item.status===status).length,
   }));
 
-  async function save(next:CalendarItem[]){
+  function save(next:CalendarItem[]){
     onChange(next);
-    await jsonFetch("/api/admin/calendar",{
-      method:"PUT",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({items:next}),
-    });
+    setSaveError("");
+    void saveQueue.enqueue(next);
   }
 
   function addTask(){
@@ -61,6 +92,7 @@ export function PublishingCalendar({
       copy="用一张排期板看清平台节奏、待发任务和内容缺口。"
       action={<button className="admin-primary" onClick={addTask}><Plus size={17}/>添加任务</button>}
     />
+    {saveError&&<p className="calendar-save-error" role="alert">{saveError}</p>}
     <section className="calendar-overview" aria-label="发布日历概览">
       <article>
         <span>下一条待发布</span>

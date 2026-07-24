@@ -4,7 +4,11 @@ import { useState } from "react";
 import { ChevronRight,FileText,Plus,Search } from "lucide-react";
 import { ArticleEditor } from "@/components/admin/workspaces/production/ArticleEditor";
 import { PageTitle } from "@/components/admin/shared/PageTitle";
-import { filterArticleLibrary,type ArticleLibraryFilter } from "@/components/admin/workspaces/operations";
+import {
+  filterArticleLibrary,
+  reconcileSavedArticle,
+  type ArticleLibraryFilter,
+} from "@/components/admin/workspaces/operations";
 import { contentStatusLabels,type Article } from "@/lib/schemas";
 import type { CalendarItem } from "@/components/admin/workspaces/production/types";
 
@@ -32,11 +36,13 @@ export function ArticleLibrary({
   onChange,
   calendar,
   onCalendarChange,
+  onEditingChange,
 }:{
   items:Article[];
   onChange:(items:Article[])=>void;
   calendar:CalendarItem[];
   onCalendarChange:(items:CalendarItem[])=>void;
+  onEditingChange:(editing:boolean)=>void;
 }){
   const [editing,setEditing]=useState<Article|null>(null);
   const [filter,setFilter]=useState<ArticleLibraryFilter>("all");
@@ -54,16 +60,26 @@ export function ArticleLibrary({
   ] as const;
 
   function applySavedArticle(article:Article,close=true){
-    onChange(items.some(item=>item.slug===article.slug)
-      ?items.map(item=>item.slug===article.slug?article:item)
-      :[article,...items]);
+    const originalEditingSlug=editing?.slug||"";
+    onChange(reconcileSavedArticle(items,article,originalEditingSlug));
     setEditing(close?null:article);
+    if(close)onEditingChange(false);
+  }
+
+  function beginEditing(article:Article){
+    setEditing(article);
+    onEditingChange(true);
+  }
+
+  function closeEditor(){
+    setEditing(null);
+    onEditingChange(false);
   }
 
   if(editing){
     return <ArticleEditor
       article={editing}
-      onClose={()=>setEditing(null)}
+      onClose={closeEditor}
       onSaved={applySavedArticle}
       calendar={calendar}
       onCalendarChange={onCalendarChange}
@@ -75,7 +91,7 @@ export function ArticleLibrary({
       eyebrow="CONTENT LIBRARY"
       title="内容资产"
       copy="管理全部已保存文章，快速查找、继续编辑、审核、发布或归档。"
-      action={<button className="admin-primary" onClick={()=>setEditing(blankArticle())}><Plus size={17}/>新建文章</button>}
+      action={<button className="admin-primary" onClick={()=>beginEditing(blankArticle())}><Plus size={17}/>新建文章</button>}
     />
     <section className="content-overview" aria-label="内容资产概览">
       {overview.map(([label,value,copy])=><article key={label}>
@@ -99,7 +115,7 @@ export function ArticleLibrary({
         <small>{filter==="all"?"全部状态":contentStatusLabels[filter]}{query.trim()?` · 搜索“${query.trim()}”`:""}</small>
       </header>
       <div className="content-list">
-        {shown.map(article=><button key={article.slug} onClick={()=>setEditing(article)}>
+        {shown.map(article=><button key={article.slug} onClick={()=>beginEditing(article)}>
           <div className="doc-icon"><FileText/></div>
           <div>
             <b>{article.title}</b>
@@ -113,7 +129,7 @@ export function ArticleLibrary({
           <FileText/>
           <b>{items.length?"没有匹配的内容":"还没有文章草稿"}</b>
           <span>{items.length?"换一个搜索词或状态筛选。":"从 AI 创作室保存草稿，或手动新建一篇文章。"}</span>
-          <button onClick={()=>items.length?(setQuery(""),setFilter("all")):setEditing(blankArticle())}>{items.length?"清空筛选":"新建文章"}</button>
+          <button onClick={()=>items.length?(setQuery(""),setFilter("all")):beginEditing(blankArticle())}>{items.length?"清空筛选":"新建文章"}</button>
         </div>}
       </div>
     </section>
