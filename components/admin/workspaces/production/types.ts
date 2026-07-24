@@ -1,6 +1,5 @@
 export type CalendarItem={
   id:string;
-  articleSlug?:string;
   title:string;
   date:string;
   channel:string;

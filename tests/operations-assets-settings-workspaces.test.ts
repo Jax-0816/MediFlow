@@ -267,7 +267,6 @@ describe("operations summary helpers",()=>{
     const input:CalendarItem[]=[
       {
         id:"linked",
-        articleSlug:"older-draft",
         title:"Article older-draft",
         date:"2026-07-25",
         channel:"公众号",
@@ -287,7 +286,6 @@ describe("operations summary helpers",()=>{
     const next=reconcileArticleCalendar({
       items:input,
       article:saved,
-      linkedSlug:"older-draft",
       linkedTitle:"Article older-draft",
       platforms:["wechat","zhihu"],
       date:"2026-07-30",
@@ -299,14 +297,12 @@ describe("operations summary helpers",()=>{
     expect(next).toEqual([
       {
         ...input[0],
-        articleSlug:"renamed-draft",
         title:"Renamed",
         date:"2026-07-30",
         status:"待发布",
       },
       {
         ...input[1],
-        articleSlug:"renamed-draft",
         title:"Renamed",
         date:"2026-07-30",
         status:"待发布",
@@ -324,7 +320,6 @@ describe("operations summary helpers",()=>{
     const next=reconcileArticleCalendar({
       items:input,
       article:saved,
-      linkedSlug:"",
       linkedTitle:"",
       platforms:["xiaohongshu"],
       date:"2026-07-31",
@@ -337,7 +332,6 @@ describe("operations summary helpers",()=>{
       input[1],
       {
         id:"new-task",
-        articleSlug:"brand-new",
         title:"Brand new",
         date:"2026-07-31",
         channel:"小红书",

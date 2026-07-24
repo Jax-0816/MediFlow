@@ -26,7 +26,6 @@ export function reconcileSavedArticle(
 export function reconcileArticleCalendar({
   items,
   article,
-  linkedSlug,
   linkedTitle,
   platforms,
   date,
@@ -34,8 +33,7 @@ export function reconcileArticleCalendar({
   createId,
 }:{
   items:CalendarItem[];
-  article:Pick<Article,"slug"|"title">;
-  linkedSlug:string;
+  article:Pick<Article,"title">;
   linkedTitle:string;
   platforms:PlatformKey[];
   date:string;
@@ -43,22 +41,14 @@ export function reconcileArticleCalendar({
   createId:()=>string;
 }):CalendarItem[]{
   const next=items.map(item=>({...item}));
-  const linkedSlugs=new Set([linkedSlug,article.slug].filter(Boolean));
   const linkedTitles=new Set([linkedTitle,article.title].filter(Boolean));
 
   platforms.forEach(platform=>{
     const channel=platformLabels[platform];
-    const stableIndex=next.findIndex(item=>
-      item.channel===channel&&Boolean(item.articleSlug)&&linkedSlugs.has(item.articleSlug||""),
+    const existingIndex=next.findIndex(item=>
+      item.channel===channel&&linkedTitles.has(item.title),
     );
-    const legacyIndex=stableIndex<0
-      ?next.findIndex(item=>
-        item.channel===channel&&!item.articleSlug&&linkedTitles.has(item.title),
-      )
-      :-1;
-    const existingIndex=stableIndex>=0?stableIndex:legacyIndex;
     const synced={
-      articleSlug:article.slug,
       title:article.title,
       date,
       channel,

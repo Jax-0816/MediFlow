@@ -42,7 +42,6 @@ export function ArticleEditor({
   const [calendarSync,setCalendarSync]=useState("");
   const [calendarSyncError,setCalendarSyncError]=useState("");
   const original=useRef(article.slug);
-  const calendarLinkedSlug=useRef(article.slug);
   const calendarLinkedTitle=useRef(article.title);
   const initialized=useRef(false);
   const formRef=useRef(article);
@@ -114,7 +113,6 @@ export function ArticleEditor({
   async function syncToCalendar(){
     setCalendarSync("");
     setCalendarSyncError("");
-    const linkedSlug=calendarLinkedSlug.current;
     const linkedTitle=calendarLinkedTitle.current;
     const savedArticle=await save(false);
     if(!savedArticle)return;
@@ -131,7 +129,6 @@ export function ArticleEditor({
     const next=reconcileArticleCalendar({
       items:calendar,
       article:savedArticle,
-      linkedSlug,
       linkedTitle,
       platforms,
       date,
@@ -147,7 +144,6 @@ export function ArticleEditor({
         }),
         ()=>{
           onCalendarChange(next);
-          calendarLinkedSlug.current=savedArticle.slug;
           calendarLinkedTitle.current=savedArticle.title;
         },
       );
