@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
+import { replaceAfterSuccessfulWrite } from "./admin/persistence";
 import { articleSchema, skillSchema, type Article, type Skill } from "./schemas";
 import { isPublished, safeJoin } from "./security";
 
@@ -49,9 +50,19 @@ export async function saveArticle(input: unknown, originalSlug?: string) {
   const existing = await listArticles(true);
   if (existing.some((item) => item.slug === article.slug && item.slug !== originalSlug)) throw new Error("Slug 已存在");
   const file = safeJoin(ARTICLES, `${article.slug}.md`);
+  const superseded = originalSlug && originalSlug !== article.slug
+    ? safeJoin(ARTICLES, `${originalSlug}.md`)
+    : undefined;
   const { body, ...meta } = article;
-  await atomicWrite(file, matter.stringify(`${body.trim()}\n`, meta));
-  if (originalSlug && originalSlug !== article.slug) await fs.rename(safeJoin(ARTICLES, `${originalSlug}.md`), file).catch(() => undefined);
+  await replaceAfterSuccessfulWrite(
+    file,
+    superseded,
+    matter.stringify(`${body.trim()}\n`, meta),
+    {
+      write: atomicWrite,
+      remove: async (oldFile) => fs.rm(oldFile, { force: true }),
+    },
+  );
   return article;
 }
 

@@ -3,8 +3,20 @@
 import { useEffect,useRef,useState } from "react";
 import { CalendarDays,Check,Loader2,Plus } from "lucide-react";
 import { jsonFetch } from "@/lib/admin/api-client";
+import { createVersionedSaveQueue,getArticleReturnAction } from "@/lib/admin/persistence";
 import { contentStatusLabels,type Article } from "@/lib/schemas";
 import { platformLabels,type CalendarItem,type PlatformKey } from "./types";
+
+function createArticleSaveQueue(originalSlug:string){
+  return createVersionedSaveQueue<Article,Article>(async(current,previous)=>{
+    const data=await jsonFetch<{item:Article}>("/api/admin/articles",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({article:current,originalSlug:previous?.slug||originalSlug||undefined}),
+    });
+    return data.item;
+  });
+}
 
 export function ArticleEditor({
   article,
@@ -25,28 +37,66 @@ export function ArticleEditor({
   const [calendarSync,setCalendarSync]=useState("");
   const original=useRef(article.slug);
   const initialized=useRef(false);
-  const update=(key:keyof Article,value:unknown)=>setForm(current=>({...current,[key]:value,updatedAt:new Date().toISOString()}));
+  const formRef=useRef(article);
+  const formVersion=useRef(0);
+  const activeSaveRequests=useRef(0);
+  const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const [saveQueue]=useState(()=>createArticleSaveQueue(article.slug));
+  const update=(key:keyof Article,value:unknown)=>{
+    formVersion.current+=1;
+    setForm(current=>{
+      const next={...current,[key]:value,updatedAt:new Date().toISOString()};
+      formRef.current=next;
+      return next;
+    });
+  };
   const localDate=(value?:string)=>{
     const date=value?new Date(value):new Date();
     return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
   };
 
-  async function save(close=true,silent=false){
+  function clearSaveTimer(){
+    if(saveTimer.current===null)return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current=null;
+  }
+
+  async function save(close=true,silent=false):Promise<boolean>{
+    clearSaveTimer();
+    activeSaveRequests.current+=1;
     setSaving(true);
     try{
-      const data=await jsonFetch<{item:Article}>("/api/admin/articles",{
-        method:"POST",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({article:form,originalSlug:original.current||undefined}),
-      });
-      original.current=data.item.slug;
+      const result=await saveQueue.flush(()=>({
+        version:formVersion.current,
+        value:formRef.current,
+      }));
+      if(!result.ok){
+        if(!silent)alert(result.error instanceof Error?result.error.message:"保存失败");
+        return false;
+      }
+      original.current=result.value.slug;
       setSavedAt(new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
-      onSaved(data.item,close);
-    }catch(cause){
-      if(!silent)alert(cause instanceof Error?cause.message:"保存失败");
+      onSaved(result.value,close);
+      return true;
     }finally{
-      setSaving(false);
+      activeSaveRequests.current-=1;
+      if(activeSaveRequests.current===0)setSaving(false);
     }
+  }
+
+  async function returnToList(){
+    clearSaveTimer();
+    const action=getArticleReturnAction(original.current,formRef.current);
+    if(action==="close"){
+      onClose();
+      return;
+    }
+    if(action==="block"){
+      alert("当前文章内容未通过校验，请修正后再返回。");
+      return;
+    }
+    const success=await save(false);
+    if(success)onClose();
   }
 
   async function syncToCalendar(){
@@ -88,14 +138,15 @@ export function ArticleEditor({
       return;
     }
     if(!original.current||form.title.length<2||form.summary.length<10||!form.slug||!form.body)return;
-    const timer=setTimeout(()=>save(false,true),1500);
-    return()=>clearTimeout(timer);
+    if(getArticleReturnAction(original.current,form)!=="flush")return;
+    saveTimer.current=setTimeout(()=>save(false,true),1500);
+    return clearSaveTimer;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[form]);
 
   return <div className="editor">
     <div className="editor-head">
-      <button onClick={onClose}>← 返回</button>
+      <button onClick={returnToList}>← 返回</button>
       <div>
         <span>{saving?"正在自动保存…":savedAt?`已自动保存 ${savedAt}`:"编辑已有内容时自动保存"}</span>
         <button className="admin-primary" onClick={()=>save(true)} disabled={saving}>

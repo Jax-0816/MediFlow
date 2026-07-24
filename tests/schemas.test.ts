@@ -1,7 +1,13 @@
 import { describe,expect,it } from "vitest";
 import { articleSchema,aiResultSchema,skillSchema } from "@/lib/schemas";
 import { isPublished,safeJoin,slugify } from "@/lib/security";
-import { getWorkflowMaxStep,makeDraftSlug,parseAiAngles } from "@/lib/ai-workflow";
+import {
+  getWorkflowMaxStep,
+  makeDraftSlug,
+  parseAiAngles,
+  reconcileSelectedAngle,
+  resolveDraftIdentity,
+} from "@/lib/ai-workflow";
 import { parseAiResponse } from "@/lib/ai-response";
 
 const date="2026-07-13T08:00:00.000Z";
@@ -22,6 +28,30 @@ describe("AI creation workflow",()=>{
   it("extracts clean and unique candidate angles",()=>expect(parseAiAngles("1. **评论里的高频痛点**\n2、评论里的高频痛点\n- 用户原话如何变成标题")).toEqual(["评论里的高频痛点","用户原话如何变成标题"]));
   it("unlocks steps only after prerequisites are complete",()=>{expect(getWorkflowMaxStep({...base,topic:""})).toBe(0);expect(getWorkflowMaxStep({...base,angles:[],selectedAngle:"",outline:"",body:""})).toBe(0);expect(getWorkflowMaxStep(base)).toBe(5);expect(getWorkflowMaxStep({...base,platformReviewed:true})).toBe(6)});
   it("creates readable unique draft slugs",()=>expect(makeDraftSlug("AI Commerce 评论洞察",12345)).toBe("ai-commerce-9ix"));
+  it("keeps the first saved draft identity stable on subsequent saves",()=>{
+    expect(typeof resolveDraftIdentity).toBe("function");
+    expect(resolveDraftIdentity("首次标题",null,date,12345)).toEqual({
+      slug:"ai-commerce-9ix",
+      createdAt:date,
+      originalSlug:undefined,
+    });
+    expect(resolveDraftIdentity("修改后的标题",{slug:"ai-commerce-9ix",createdAt:date},"2026-07-24T01:00:00.000Z",99999)).toEqual({
+      slug:"ai-commerce-9ix",
+      createdAt:date,
+      originalSlug:"ai-commerce-9ix",
+    });
+  });
+  it("invalidates a selection that no longer exists after angle edits",()=>{
+    expect(typeof reconcileSelectedAngle).toBe("function");
+    expect(reconcileSelectedAngle("保留角度",["保留角度","其他角度"])).toEqual({
+      selectedAngle:"保留角度",
+      invalidated:false,
+    });
+    expect(reconcileSelectedAngle("旧角度",["编辑后的角度","其他角度"])).toEqual({
+      selectedAngle:"",
+      invalidated:true,
+    });
+  });
   it("accepts fenced, nested and single-item AI JSON",()=>{
     expect(parseAiResponse('```json\n{"result":[{"title":"角度","body":"正文","tags":"AI 电商，小红书"}]}\n```')).toMatchObject({title:"角度",body:"正文",tags:["AI 电商","小红书"]});
   });

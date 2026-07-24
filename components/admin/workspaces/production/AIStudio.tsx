@@ -8,7 +8,13 @@ import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { jsonFetch } from "@/lib/admin/api-client";
 import { resolveProductionTopic } from "@/lib/admin/handoff";
 import type { RecommendedTopic } from "@/lib/admin/trend-types";
-import { getWorkflowMaxStep,makeDraftSlug,parseAiAngles } from "@/lib/ai-workflow";
+import {
+  getWorkflowMaxStep,
+  parseAiAngles,
+  reconcileSelectedAngle,
+  resolveDraftIdentity,
+  type DraftIdentity,
+} from "@/lib/ai-workflow";
 import type { Article } from "@/lib/schemas";
 import { platformLabels,type PlatformKey } from "./types";
 
@@ -110,6 +116,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const [savedTitle,setSavedTitle]=useState("");
+  const [savedDraftIdentity,setSavedDraftIdentity]=useState<DraftIdentity|null>(null);
   const body=article?.body||"";
   const maxStep=getWorkflowMaxStep({topic,angles,selectedAngle,outline,body,platformReviewed});
   const anyPlatformDraft=Object.values(platformDrafts).some(value=>value.trim());
@@ -202,6 +209,14 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
     setSelectedAngle(angle);
   }
 
+  function updateAngle(index:number,value:string){
+    const next=angles.map((item,itemIndex)=>itemIndex===index?value:item);
+    const reconciled=reconcileSelectedAngle(selectedAngle,next);
+    if(reconciled.invalidated)clearAfterAngles();
+    setSelectedAngle(reconciled.selectedAngle);
+    setAngles(next);
+  }
+
   async function createOutline(){
     if(outline&&body&&!window.confirm("重新生成提纲会清空现有正文和平台版本，确定继续吗？"))return;
     const result=await generate("outline",`原始选题：${topic}\n确认角度：${selectedAngle}`);
@@ -271,6 +286,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
     setError("");
     try{
       const now=new Date().toISOString();
+      const identity=resolveDraftIdentity(title,savedDraftIdentity,now);
       const data:{item:Article}=await jsonFetch("/api/admin/articles",{
         method:"POST",
         headers:{"content-type":"application/json"},
@@ -278,7 +294,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
           article:{
             ...blankArticle(),
             title,
-            slug:makeDraftSlug(title),
+            slug:identity.slug,
             summary,
             tags:meta?.tags?.filter(Boolean).slice(0,12).length
               ?meta.tags.filter(Boolean).slice(0,12)
@@ -287,12 +303,14 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
             seoDescription:(meta?.seoDescription||summary).slice(0,180),
             body,
             channels:platformDrafts,
-            createdAt:now,
+            createdAt:identity.createdAt,
             updatedAt:now,
           },
+          originalSlug:identity.originalSlug,
         }),
       });
       onSaved(data.item);
+      setSavedDraftIdentity({slug:data.item.slug,createdAt:data.item.createdAt});
       setSavedTitle(data.item.title);
     }catch(cause){
       setError(cause instanceof Error?cause.message:"保存失败，当前内容已保留");
@@ -321,7 +339,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
       <p className="stage-tip">逐条检查候选角度，可以直接修改。这里只保留你愿意继续写的方向。</p>
       <div className="angle-editor">
         {angles.map((angle,index)=><label key={index}>角度 {index+1}
-          <input value={angle} onChange={event=>setAngles(items=>items.map((item,itemIndex)=>itemIndex===index?event.target.value:item))}/>
+          <input value={angle} onChange={event=>updateAngle(index,event.target.value)}/>
         </label>)}
       </div>
       <div className="stage-actions">

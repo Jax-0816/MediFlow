@@ -39,3 +39,35 @@ export function makeDraftSlug(title: string, timestamp = Date.now()) {
     .slice(0, 55);
   return `${readable || "ai-commerce"}-${timestamp.toString(36)}`;
 }
+
+export type DraftIdentity={
+  slug:string;
+  createdAt:string;
+};
+
+export function resolveDraftIdentity(
+  title:string,
+  previous:DraftIdentity|null,
+  now:string,
+  timestamp=Date.now(),
+){
+  if(previous){
+    return {
+      slug:previous.slug,
+      createdAt:previous.createdAt,
+      originalSlug:previous.slug,
+    };
+  }
+  return {
+    slug:makeDraftSlug(title,timestamp),
+    createdAt:now,
+    originalSlug:undefined,
+  };
+}
+
+export function reconcileSelectedAngle(selectedAngle:string,angles:string[]){
+  if(!selectedAngle||angles.includes(selectedAngle)){
+    return {selectedAngle,invalidated:false};
+  }
+  return {selectedAngle:"",invalidated:true};
+}

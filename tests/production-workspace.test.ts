@@ -58,7 +58,7 @@ describe("article editor migration contracts",()=>{
     const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
 
     expect(editor).toContain("const original=useRef(article.slug)");
-    expect(editor).toContain("originalSlug:original.current||undefined");
+    expect(editor).toContain("originalSlug:previous?.slug||originalSlug||undefined");
     expect(editor).toContain("if(!original.current||form.title.length<2||form.summary.length<10||!form.slug||!form.body)return");
     expect(editor).toContain("setTimeout(()=>save(false,true),1500)");
   });
@@ -71,6 +71,16 @@ describe("article editor migration contracts",()=>{
     expect(editor).toContain('jsonFetch("/api/admin/calendar"');
     expect(editor).toContain('method:"PUT"');
     expect(editor).toContain("onCalendarChange(next)");
+  });
+
+  it("flushes pending valid existing edits before Return closes the editor",()=>{
+    const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
+
+    expect(editor).toContain("getArticleReturnAction");
+    expect(editor).toContain("createVersionedSaveQueue");
+    expect(editor).toContain("const success=await save(false");
+    expect(editor).toContain("if(success)onClose()");
+    expect(editor).not.toContain('<button onClick={onClose}>← 返回</button>');
   });
 });
 
@@ -94,6 +104,31 @@ describe("AI studio migration contracts",()=>{
     expect(studio).toContain("正文已核对");
     expect(studio).toContain('jsonFetch("/api/admin/articles"');
     expect(studio).toContain("navigator.clipboard.writeText(coverPrompt)");
+  });
+
+  it("updates a saved AI draft with stable identity instead of creating a duplicate",()=>{
+    const studio=read("components/admin/workspaces/production/AIStudio.tsx");
+
+    expect(studio).toContain("resolveDraftIdentity");
+    expect(studio).toContain("originalSlug:identity.originalSlug");
+    expect(studio).toContain("setSavedDraftIdentity");
+  });
+
+  it("invalidates downstream state when angle edits orphan the selection",()=>{
+    const studio=read("components/admin/workspaces/production/AIStudio.tsx");
+
+    expect(studio).toContain("reconcileSelectedAngle");
+    expect(studio).toContain("if(reconciled.invalidated)");
+    expect(studio).toContain("clearAfterAngles()");
+  });
+});
+
+describe("article file replacement contract",()=>{
+  it("writes the new article then removes the old slug without renaming old content over it",()=>{
+    const content=read("lib/content.ts");
+
+    expect(content).toContain("replaceAfterSuccessfulWrite");
+    expect(content).not.toMatch(/fs\\.rename\\(safeJoin\\(ARTICLES, `\\$\\{originalSlug\\}\\.md`\\), file\\)/);
   });
 });
 
