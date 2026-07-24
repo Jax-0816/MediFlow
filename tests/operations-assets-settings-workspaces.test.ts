@@ -6,6 +6,7 @@ import type { CalendarItem } from "@/components/admin/workspaces/production/type
 import {
   filterArticleLibrary,
   getNextEnabledTabId,
+  reconcileArticleCalendar,
   reconcileSavedArticle,
   summarizePublishing,
 } from "@/components/admin/workspaces/operations";
@@ -260,6 +261,130 @@ describe("operations summary helpers",()=>{
     const saved={...articles[0],slug:"brand-new"};
 
     expect(reconcileSavedArticle(articles,saved,"")).toEqual([saved,...articles]);
+  });
+
+  it("updates calendar tasks through stable article linkage after a title and slug rename",()=>{
+    const input:CalendarItem[]=[
+      {
+        id:"linked",
+        articleSlug:"older-draft",
+        title:"Article older-draft",
+        date:"2026-07-25",
+        channel:"公众号",
+        status:"草稿",
+      },
+      {
+        id:"legacy",
+        title:"Article older-draft",
+        date:"2026-07-25",
+        channel:"知乎",
+        status:"草稿",
+      },
+    ];
+    const snapshot=structuredClone(input);
+    const saved={...articles[0],slug:"renamed-draft",title:"Renamed"};
+
+    const next=reconcileArticleCalendar({
+      items:input,
+      article:saved,
+      linkedSlug:"older-draft",
+      linkedTitle:"Article older-draft",
+      platforms:["wechat","zhihu"],
+      date:"2026-07-30",
+      status:"待发布",
+      createId:()=>"unused",
+    });
+
+    expect(next).toHaveLength(2);
+    expect(next).toEqual([
+      {
+        ...input[0],
+        articleSlug:"renamed-draft",
+        title:"Renamed",
+        date:"2026-07-30",
+        status:"待发布",
+      },
+      {
+        ...input[1],
+        articleSlug:"renamed-draft",
+        title:"Renamed",
+        date:"2026-07-30",
+        status:"待发布",
+      },
+    ]);
+    expect(input).toEqual(snapshot);
+    expect(next[0]).not.toBe(input[0]);
+    expect(next[1]).not.toBe(input[1]);
+  });
+
+  it("creates a linked task while cloning every existing calendar object",()=>{
+    const input:CalendarItem[]=[calendar[0],calendar[1]];
+    const saved={...articles[0],slug:"brand-new",title:"Brand new"};
+
+    const next=reconcileArticleCalendar({
+      items:input,
+      article:saved,
+      linkedSlug:"",
+      linkedTitle:"",
+      platforms:["xiaohongshu"],
+      date:"2026-07-31",
+      status:"草稿",
+      createId:()=>"new-task",
+    });
+
+    expect(next).toEqual([
+      input[0],
+      input[1],
+      {
+        id:"new-task",
+        articleSlug:"brand-new",
+        title:"Brand new",
+        date:"2026-07-31",
+        channel:"小红书",
+        status:"草稿",
+      },
+    ]);
+    expect(next[0]).not.toBe(input[0]);
+    expect(next[1]).not.toBe(input[1]);
+  });
+});
+
+describe("production article editor integration contracts",()=>{
+  it("reconciles a renamed save against both the editing and returned slugs",()=>{
+    const workspace=read("components/admin/workspaces/production/ProductionHome.tsx");
+
+    expect(workspace).toContain(
+      'import { reconcileSavedArticle } from "@/components/admin/workspaces/operations"',
+    );
+    expect(workspace).toContain('const originalEditingSlug=editing?.slug||""');
+    expect(workspace).toContain("reconcileSavedArticle(items,article,originalEditingSlug)");
+  });
+
+  it("flushes the article before persisting a cloned calendar and applies only after success",()=>{
+    const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
+    const sync=editor.match(/async function syncToCalendar\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+    const flushIndex=sync.indexOf("await save(false)");
+    const buildIndex=sync.indexOf("reconcileArticleCalendar");
+    const persistIndex=sync.indexOf("await persistThenApply");
+
+    expect(editor).toContain("resolveEditorExit");
+    expect(editor).toContain("reconcileArticleCalendar");
+    expect(editor).toContain("persistThenApply");
+    expect(flushIndex).toBeGreaterThanOrEqual(0);
+    expect(buildIndex).toBeGreaterThan(flushIndex);
+    expect(persistIndex).toBeGreaterThan(buildIndex);
+    expect(sync).toContain("onCalendarChange(next)");
+    expect(sync).toContain("setCalendarSyncError");
+    expect(editor).toContain('role="alert"');
+  });
+
+  it("requires confirmation before discarding a meaningful invalid new draft",()=>{
+    const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
+    const returnToList=editor.match(/async function returnToList\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+
+    expect(returnToList).toContain('action==="confirm-discard"');
+    expect(returnToList).toContain("window.confirm");
+    expect(returnToList).toContain("if(savedArticle)onClose()");
   });
 });
 

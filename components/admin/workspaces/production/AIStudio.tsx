@@ -11,6 +11,7 @@ import type { RecommendedTopic } from "@/lib/admin/trend-types";
 import {
   getWorkflowMaxStep,
   parseAiAngles,
+  reconcileDraftIdentityForLineage,
   reconcileSelectedAngle,
   resolveDraftIdentity,
   type DraftIdentity,
@@ -127,6 +128,11 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
   const platformCount=Object.values(platformDrafts).filter(Boolean).length;
   const studioStats=[["当前选题",topic.trim()?topic.trim().slice(0,36):"尚未输入"],["正文长度",`${wordCount} 字`],["平台版本",`${platformCount} / 3`],["草稿状态",savedTitle?"已保存":"编辑中"]];
 
+  function resetDraftLineage(change:"topic"|"angle"){
+    setSavedDraftIdentity(identity=>reconcileDraftIdentityForLineage(identity,change));
+    setSavedTitle("");
+  }
+
   function clearAfterAngles(){
     setSelectedAngle("");
     setOutline("");
@@ -137,7 +143,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
     setMeta(null);
     setMetaSource("");
     setCoverPrompt("");
-    setSavedTitle("");
+    resetDraftLineage("angle");
   }
 
   function clearAfterAngle(){
@@ -149,7 +155,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
     setMeta(null);
     setMetaSource("");
     setCoverPrompt("");
-    setSavedTitle("");
+    resetDraftLineage("angle");
   }
 
   function clearAfterOutline(){
@@ -324,7 +330,7 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
       <label>你想创作什么内容？
         <textarea
           value={topic}
-          onChange={event=>{setTopic(event.target.value);setSavedTitle("")}}
+          onChange={event=>{setTopic(event.target.value);resetDraftLineage("topic")}}
           placeholder="例如：教 AI 电商卖家从商品评论中提炼内容钩子。最好补充目标读者和希望解决的问题。"
           autoFocus
         />

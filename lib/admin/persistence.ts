@@ -105,7 +105,39 @@ export function createVersionedSaveQueue<T,R>(persist:(value:T,previous:R|undefi
   };
 }
 
-export function getArticleReturnAction(originalSlug:string,input:unknown):"flush"|"close"|"block"{
-  if(!originalSlug)return "close";
-  return articleSchema.safeParse(input).success?"flush":"block";
+export type EditorExitResolution="flush"|"close"|"confirm-discard"|"block";
+
+function hasMeaningfulNewArticleInput(input:unknown):boolean{
+  if(!input||typeof input!=="object")return false;
+  const article=input as Record<string,unknown>;
+  const textFields=[
+    "title",
+    "slug",
+    "summary",
+    "cover",
+    "publishedAt",
+    "seoTitle",
+    "seoDescription",
+    "body",
+  ];
+  if(textFields.some(field=>typeof article[field]==="string"&&article[field].trim().length>0))return true;
+  if(Array.isArray(article.tags)&&article.tags.length>0)return true;
+  if(typeof article.category==="string"&&article.category.trim()!=="AI 电商")return true;
+  if(typeof article.status==="string"&&article.status!=="draft")return true;
+  if(article.channels&&typeof article.channels==="object"){
+    return Object.values(article.channels).some(
+      value=>typeof value==="string"&&value.trim().length>0,
+    );
+  }
+  return false;
+}
+
+export function resolveEditorExit(originalSlug:string,input:unknown):EditorExitResolution{
+  if(articleSchema.safeParse(input).success)return "flush";
+  if(originalSlug)return "block";
+  return hasMeaningfulNewArticleInput(input)?"confirm-discard":"close";
+}
+
+export function getArticleReturnAction(originalSlug:string,input:unknown):EditorExitResolution{
+  return resolveEditorExit(originalSlug,input);
 }

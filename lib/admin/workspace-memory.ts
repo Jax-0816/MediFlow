@@ -1,4 +1,4 @@
-import { DEFAULT_WORKSPACE_ID,resolveWorkspaceId,type WorkspaceId } from "./workspace-registry";
+import { ADMIN_WORKSPACES,DEFAULT_WORKSPACE_ID,resolveWorkspaceId,type WorkspaceId } from "./workspace-registry";
 
 export const LAST_WORKSPACE_STORAGE_KEY="mediflow:last-workspace";
 
@@ -20,4 +20,8 @@ export function saveLastWorkspace(value:unknown,storage:StorageLike|undefined=br
   const workspaceId=resolveWorkspaceId(value);
   try{storage?.setItem(LAST_WORKSPACE_STORAGE_KEY,workspaceId)}catch{}
   return workspaceId;
+}
+
+export function resolveWorkspaceIdFromPathname(pathname:string):WorkspaceId|null{
+  return ADMIN_WORKSPACES.find(workspace=>pathname===workspace.route||pathname.startsWith(`${workspace.route}/`))?.id??null;
 }

@@ -1,5 +1,9 @@
 import { contentStatusLabels,type Article } from "@/lib/schemas";
-import type { CalendarItem } from "@/components/admin/workspaces/production/types";
+import {
+  platformLabels,
+  type CalendarItem,
+  type PlatformKey,
+} from "@/components/admin/workspaces/production/types";
 
 export type ArticleLibraryFilter="all"|Article["status"];
 
@@ -16,6 +20,55 @@ export function reconcileSavedArticle(
   const insertionIndex=articles.slice(0,firstMatch).filter(article=>!matches(article)).length;
   const next=articles.filter(article=>!matches(article));
   next.splice(insertionIndex,0,saved);
+  return next;
+}
+
+export function reconcileArticleCalendar({
+  items,
+  article,
+  linkedSlug,
+  linkedTitle,
+  platforms,
+  date,
+  status,
+  createId,
+}:{
+  items:CalendarItem[];
+  article:Pick<Article,"slug"|"title">;
+  linkedSlug:string;
+  linkedTitle:string;
+  platforms:PlatformKey[];
+  date:string;
+  status:string;
+  createId:()=>string;
+}):CalendarItem[]{
+  const next=items.map(item=>({...item}));
+  const linkedSlugs=new Set([linkedSlug,article.slug].filter(Boolean));
+  const linkedTitles=new Set([linkedTitle,article.title].filter(Boolean));
+
+  platforms.forEach(platform=>{
+    const channel=platformLabels[platform];
+    const stableIndex=next.findIndex(item=>
+      item.channel===channel&&Boolean(item.articleSlug)&&linkedSlugs.has(item.articleSlug||""),
+    );
+    const legacyIndex=stableIndex<0
+      ?next.findIndex(item=>
+        item.channel===channel&&!item.articleSlug&&linkedTitles.has(item.title),
+      )
+      :-1;
+    const existingIndex=stableIndex>=0?stableIndex:legacyIndex;
+    const synced={
+      articleSlug:article.slug,
+      title:article.title,
+      date,
+      channel,
+      status,
+    };
+
+    if(existingIndex>=0)next[existingIndex]={...next[existingIndex],...synced};
+    else next.push({id:createId(),...synced});
+  });
+
   return next;
 }
 

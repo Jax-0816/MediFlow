@@ -5,6 +5,7 @@ import Link from "next/link";
 import { GitBranch,Loader2,LogOut,X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { jsonFetch } from "@/lib/admin/api-client";
+import { resolveWorkspaceIdFromPathname,saveLastWorkspace } from "@/lib/admin/workspace-memory";
 import { useAdminAuth } from "./AuthGate";
 import { GlobalHeader } from "./GlobalHeader";
 import { WorkspaceNav } from "./WorkspaceNav";
@@ -18,6 +19,11 @@ export function AdminShell({children}:{children:React.ReactNode}){
   const [mobileOpen,setMobileOpen]=useState(false);
   const [gitStatus,setGitStatus]=useState<GitStatus|null>(null);
   const [gitError,setGitError]=useState("");
+
+  useEffect(()=>{
+    const workspaceId=resolveWorkspaceIdFromPathname(pathname);
+    if(workspaceId)saveLastWorkspace(workspaceId);
+  },[pathname]);
 
   useEffect(()=>{
     let active=true;

@@ -6,6 +6,7 @@ import { ChevronRight,FileText,Plus,Search } from "lucide-react";
 import { ArticleEditor } from "@/components/admin/workspaces/production/ArticleEditor";
 import { LoadErrorState,LoadingState } from "@/components/admin/shared/AsyncState";
 import { PageTitle } from "@/components/admin/shared/PageTitle";
+import { reconcileSavedArticle } from "@/components/admin/workspaces/operations";
 import { jsonFetch } from "@/lib/admin/api-client";
 import { contentStatusLabels,type Article } from "@/lib/schemas";
 import type { CalendarItem } from "./types";
@@ -68,9 +69,8 @@ export function ProductionHome(){
   if(initialState==="error")return <LoadErrorState message={initialError} onRetry={()=>{void loadWorkspace()}}/>;
 
   function applySavedArticle(article:Article,close=true){
-    setArticles(items=>items.some(item=>item.slug===article.slug)
-      ?items.map(item=>item.slug===article.slug?article:item)
-      :[article,...items]);
+    const originalEditingSlug=editing?.slug||"";
+    setArticles(items=>reconcileSavedArticle(items,article,originalEditingSlug));
     setEditing(close?null:article);
   }
 

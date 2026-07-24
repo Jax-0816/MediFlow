@@ -5,6 +5,7 @@ import {
   getWorkflowMaxStep,
   makeDraftSlug,
   parseAiAngles,
+  reconcileDraftIdentityForLineage,
   reconcileSelectedAngle,
   resolveDraftIdentity,
 } from "@/lib/ai-workflow";
@@ -40,6 +41,15 @@ describe("AI creation workflow",()=>{
       createdAt:date,
       originalSlug:"ai-commerce-9ix",
     });
+  });
+  it("clears a saved draft identity when topic or angle lineage changes",()=>{
+    const identity={slug:"ai-commerce-9ix",createdAt:date};
+    expect(reconcileDraftIdentityForLineage(identity,"topic")).toBeNull();
+    expect(reconcileDraftIdentityForLineage(identity,"angle")).toBeNull();
+  });
+  it("preserves a saved draft identity for downstream edits in the same lineage",()=>{
+    const identity={slug:"ai-commerce-9ix",createdAt:date};
+    expect(reconcileDraftIdentityForLineage(identity,"downstream")).toBe(identity);
   });
   it("invalidates a selection that no longer exists after angle edits",()=>{
     expect(typeof reconcileSelectedAngle).toBe("function");

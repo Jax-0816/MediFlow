@@ -2,8 +2,13 @@
 
 import { useEffect,useRef,useState } from "react";
 import { CalendarDays,Check,Loader2,Plus } from "lucide-react";
+import { reconcileArticleCalendar } from "@/components/admin/workspaces/operations";
 import { jsonFetch } from "@/lib/admin/api-client";
-import { createVersionedSaveQueue,getArticleReturnAction } from "@/lib/admin/persistence";
+import {
+  createVersionedSaveQueue,
+  persistThenApply,
+  resolveEditorExit,
+} from "@/lib/admin/persistence";
 import { contentStatusLabels,type Article } from "@/lib/schemas";
 import { platformLabels,type CalendarItem,type PlatformKey } from "./types";
 
@@ -35,7 +40,10 @@ export function ArticleEditor({
   const [saving,setSaving]=useState(false);
   const [savedAt,setSavedAt]=useState("");
   const [calendarSync,setCalendarSync]=useState("");
+  const [calendarSyncError,setCalendarSyncError]=useState("");
   const original=useRef(article.slug);
+  const calendarLinkedSlug=useRef(article.slug);
+  const calendarLinkedTitle=useRef(article.title);
   const initialized=useRef(false);
   const formRef=useRef(article);
   const formVersion=useRef(0);
@@ -61,7 +69,7 @@ export function ArticleEditor({
     saveTimer.current=null;
   }
 
-  async function save(close=true,silent=false):Promise<boolean>{
+  async function save(close=true,silent=false):Promise<Article|null>{
     clearSaveTimer();
     activeSaveRequests.current+=1;
     setSaving(true);
@@ -72,12 +80,12 @@ export function ArticleEditor({
       }));
       if(!result.ok){
         if(!silent)alert(result.error instanceof Error?result.error.message:"保存失败");
-        return false;
+        return null;
       }
       original.current=result.value.slug;
       setSavedAt(new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
       onSaved(result.value,close);
-      return true;
+      return result.value;
     }finally{
       activeSaveRequests.current-=1;
       if(activeSaveRequests.current===0)setSaving(false);
@@ -86,50 +94,67 @@ export function ArticleEditor({
 
   async function returnToList(){
     clearSaveTimer();
-    const action=getArticleReturnAction(original.current,formRef.current);
+    const action=resolveEditorExit(original.current,formRef.current);
     if(action==="close"){
       onClose();
+      return;
+    }
+    if(action==="confirm-discard"){
+      if(window.confirm("这篇新文章还未达到保存要求。确定放弃当前内容吗？"))onClose();
       return;
     }
     if(action==="block"){
       alert("当前文章内容未通过校验，请修正后再返回。");
       return;
     }
-    const success=await save(false);
-    if(success)onClose();
+    const savedArticle=await save(false);
+    if(savedArticle)onClose();
   }
 
   async function syncToCalendar(){
-    const title=form.title.trim();
-    if(title.length<2){
-      alert("先填写文章标题，再同步到发布日历。");
-      return;
-    }
-    const channelEntries=Object.entries(form.channels||{}).filter(
+    setCalendarSync("");
+    setCalendarSyncError("");
+    const linkedSlug=calendarLinkedSlug.current;
+    const linkedTitle=calendarLinkedTitle.current;
+    const savedArticle=await save(false);
+    if(!savedArticle)return;
+
+    const channelEntries=Object.entries(savedArticle.channels||{}).filter(
       (entry):entry is [PlatformKey,string]=>
         entry[0] in platformLabels&&typeof entry[1]==="string"&&entry[1].trim().length>0,
     );
     const platforms=(channelEntries.length?channelEntries.map(([key])=>key):["wechat" as PlatformKey]);
-    const date=localDate(form.publishedAt);
-    const status=form.status==="published"?"已发布":form.status==="scheduled"?"待发布":"草稿";
-    const next=[...calendar];
-    platforms.forEach(platform=>{
-      const channel=platformLabels[platform];
-      const existing=next.find(item=>item.title===title&&item.channel===channel);
-      if(existing){
-        existing.date=date;
-        existing.status=status;
-      }else{
-        next.push({id:crypto.randomUUID(),title,date,channel,status});
-      }
+    const date=localDate(savedArticle.publishedAt);
+    const status=savedArticle.status==="published"
+      ?"已发布"
+      :savedArticle.status==="scheduled"?"待发布":"草稿";
+    const next=reconcileArticleCalendar({
+      items:calendar,
+      article:savedArticle,
+      linkedSlug,
+      linkedTitle,
+      platforms,
+      date,
+      status,
+      createId:()=>crypto.randomUUID(),
     });
-    onCalendarChange(next);
-    await jsonFetch("/api/admin/calendar",{
-      method:"PUT",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({items:next}),
-    });
-    setCalendarSync(`已同步 ${platforms.map(platform=>platformLabels[platform]).join("、")} 到发布日历`);
+    try{
+      await persistThenApply(
+        ()=>jsonFetch("/api/admin/calendar",{
+          method:"PUT",
+          headers:{"content-type":"application/json"},
+          body:JSON.stringify({items:next}),
+        }),
+        ()=>{
+          onCalendarChange(next);
+          calendarLinkedSlug.current=savedArticle.slug;
+          calendarLinkedTitle.current=savedArticle.title;
+        },
+      );
+      setCalendarSync(`已同步 ${platforms.map(platform=>platformLabels[platform]).join("、")} 到发布日历`);
+    }catch(cause){
+      setCalendarSyncError(cause instanceof Error?cause.message:"发布日历同步失败，请重试。");
+    }
   }
 
   useEffect(()=>{
@@ -138,7 +163,7 @@ export function ArticleEditor({
       return;
     }
     if(!original.current||form.title.length<2||form.summary.length<10||!form.slug||!form.body)return;
-    if(getArticleReturnAction(original.current,form)!=="flush")return;
+    if(resolveEditorExit(original.current,form)!=="flush")return;
     saveTimer.current=setTimeout(()=>save(false,true),1500);
     return clearSaveTimer;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -191,6 +216,7 @@ export function ArticleEditor({
           <p>使用当前标题、发布时间和已生成的平台稿，创建或更新对应排期。</p>
           <button onClick={syncToCalendar}><Plus size={15}/>加入 / 更新日历</button>
           {calendarSync&&<span>{calendarSync}</span>}
+          {calendarSyncError&&<span role="alert">{calendarSyncError}</span>}
         </div>
         <h3>SEO</h3>
         <label>SEO 标题<input value={form.seoTitle} onChange={event=>update("seoTitle",event.target.value)}/></label>

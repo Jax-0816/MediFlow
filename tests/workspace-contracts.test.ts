@@ -1,6 +1,6 @@
 import { describe,expect,it } from "vitest";
 import { ADMIN_WORKSPACES,DEFAULT_WORKSPACE_ID,getWorkspace,isWorkspaceId,resolveWorkspaceId,workspaceIds } from "@/lib/admin/workspace-registry";
-import { LAST_WORKSPACE_STORAGE_KEY,readLastWorkspace,saveLastWorkspace,type StorageLike } from "@/lib/admin/workspace-memory";
+import { LAST_WORKSPACE_STORAGE_KEY,readLastWorkspace,resolveWorkspaceIdFromPathname,saveLastWorkspace,type StorageLike } from "@/lib/admin/workspace-memory";
 import { buildProductionCreateHandoff,parseProductionCreateHandoff } from "@/lib/admin/handoff";
 
 class MemoryStorage implements StorageLike {
@@ -28,6 +28,18 @@ describe("admin workspace registry",()=>{
 });
 
 describe("last workspace memory",()=>{
+  it("resolves workspace route pathnames, including nested handoff routes",()=>{
+    expect(ADMIN_WORKSPACES.map(workspace=>resolveWorkspaceIdFromPathname(workspace.route))).toEqual(workspaceIds);
+    expect(resolveWorkspaceIdFromPathname("/admin/production/create")).toBe("production");
+    expect(resolveWorkspaceIdFromPathname("/admin/intelligence/topic/selected")).toBe("intelligence");
+  });
+
+  it("does not resolve entry or settings pathnames as workspaces",()=>{
+    expect(resolveWorkspaceIdFromPathname("/admin")).toBeNull();
+    expect(resolveWorkspaceIdFromPathname("/admin/settings")).toBeNull();
+    expect(resolveWorkspaceIdFromPathname("/admin/settings/profile")).toBeNull();
+  });
+
   it("uses the stable storage key and restores only valid workspaces",()=>{
     const storage=new MemoryStorage();
     saveLastWorkspace("assets",storage);

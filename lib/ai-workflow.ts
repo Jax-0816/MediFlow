@@ -45,6 +45,15 @@ export type DraftIdentity={
   createdAt:string;
 };
 
+export type DraftLineageChange="topic"|"angle"|"downstream";
+
+export function reconcileDraftIdentityForLineage(
+  identity:DraftIdentity|null,
+  change:DraftLineageChange,
+){
+  return change==="downstream"?identity:null;
+}
+
 export function resolveDraftIdentity(
   title:string,
   previous:DraftIdentity|null,

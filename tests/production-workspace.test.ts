@@ -66,20 +66,22 @@ describe("article editor migration contracts",()=>{
   it("preserves per-platform calendar sync through the calendar API",()=>{
     const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
 
-    expect(editor).toContain("Object.entries(form.channels||{})");
+    expect(editor).toContain("Object.entries(savedArticle.channels||{})");
     expect(editor).toContain('["wechat" as PlatformKey]');
     expect(editor).toContain('jsonFetch("/api/admin/calendar"');
     expect(editor).toContain('method:"PUT"');
+    expect(editor).toContain("persistThenApply");
+    expect(editor).toContain("reconcileArticleCalendar");
     expect(editor).toContain("onCalendarChange(next)");
   });
 
   it("flushes pending valid existing edits before Return closes the editor",()=>{
     const editor=read("components/admin/workspaces/production/ArticleEditor.tsx");
 
-    expect(editor).toContain("getArticleReturnAction");
+    expect(editor).toContain("resolveEditorExit");
     expect(editor).toContain("createVersionedSaveQueue");
-    expect(editor).toContain("const success=await save(false");
-    expect(editor).toContain("if(success)onClose()");
+    expect(editor).toContain("const savedArticle=await save(false");
+    expect(editor).toContain("if(savedArticle)onClose()");
     expect(editor).not.toContain('<button onClick={onClose}>← 返回</button>');
   });
 });
@@ -112,6 +114,17 @@ describe("AI studio migration contracts",()=>{
     expect(studio).toContain("resolveDraftIdentity");
     expect(studio).toContain("originalSlug:identity.originalSlug");
     expect(studio).toContain("setSavedDraftIdentity");
+  });
+
+  it("starts a fresh draft identity when topic or selected-angle lineage resets",()=>{
+    const studio=read("components/admin/workspaces/production/AIStudio.tsx");
+    const clearAfterAngles=studio.match(/function clearAfterAngles\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+    const clearAfterAngle=studio.match(/function clearAfterAngle\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+
+    expect(studio).toContain("reconcileDraftIdentityForLineage");
+    expect(studio).toContain('resetDraftLineage("topic")');
+    expect(clearAfterAngles).toContain('resetDraftLineage("angle")');
+    expect(clearAfterAngle).toContain('resetDraftLineage("angle")');
   });
 
   it("invalidates downstream state when angle edits orphan the selection",()=>{

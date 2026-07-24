@@ -2,9 +2,9 @@ import { describe,expect,it,vi } from "vitest";
 import {
   createSerializedRevisionQueue,
   createVersionedSaveQueue,
-  getArticleReturnAction,
   persistThenApply,
   replaceAfterSuccessfulWrite,
+  resolveEditorExit,
 } from "@/lib/admin/persistence";
 
 describe("persistThenApply",()=>{
@@ -120,11 +120,36 @@ describe("production persistence regressions",()=>{
     expect(persist).toHaveBeenNthCalledWith(2,"latest draft","first-saved");
   });
 
-  it("flushes valid existing articles, closes invalid new drafts, and blocks invalid existing articles",()=>{
-    expect(typeof getArticleReturnAction).toBe("function");
-    expect(getArticleReturnAction("valid-slug",validArticle)).toBe("flush");
-    expect(getArticleReturnAction("",{...validArticle,slug:"",title:""})).toBe("close");
-    expect(getArticleReturnAction("valid-slug",{...validArticle,title:""})).toBe("block");
+  it("flushes a complete valid new article before closing",()=>{
+    expect(typeof resolveEditorExit).toBe("function");
+    expect(resolveEditorExit("",validArticle)).toBe("flush");
+  });
+
+  it("closes a pristine blank new article without prompting",()=>{
+    expect(resolveEditorExit("",{
+      ...validArticle,
+      title:"",
+      slug:"",
+      summary:"",
+      tags:[],
+      body:"",
+    })).toBe("close");
+  });
+
+  it("requires explicit discard confirmation for a meaningful invalid new draft",()=>{
+    expect(resolveEditorExit("",{
+      ...validArticle,
+      title:"未完成的新文章",
+      slug:"",
+      summary:"",
+      tags:[],
+      body:"",
+    })).toBe("confirm-discard");
+  });
+
+  it("flushes valid existing edits and blocks invalid existing edits",()=>{
+    expect(resolveEditorExit("valid-slug",validArticle)).toBe("flush");
+    expect(resolveEditorExit("valid-slug",{...validArticle,title:""})).toBe("block");
   });
 });
 

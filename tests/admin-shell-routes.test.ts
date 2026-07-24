@@ -32,6 +32,15 @@ describe("authenticated admin shell contract",()=>{
     expect(switcher).toContain("href={workspace.route}");
     expect(switcher).toContain("saveLastWorkspace(workspace.id)");
   });
+
+  it("remembers every workspace pathname observed by the shared shell",()=>{
+    const shell=read("components/admin/shell/AdminShell.tsx");
+
+    expect(shell).toContain("resolveWorkspaceIdFromPathname");
+    expect(shell).toContain("const workspaceId=resolveWorkspaceIdFromPathname(pathname)");
+    expect(shell).toContain("if(workspaceId)saveLastWorkspace(workspaceId)");
+    expect(shell).toContain("},[pathname])");
+  });
 });
 
 describe("refreshable admin workspace routes",()=>{
