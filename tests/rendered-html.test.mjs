@@ -16,9 +16,14 @@ test("public content is separated from drafts and secrets", async () => {
 });
 
 test("admin APIs require an authenticated session", async () => {
-  const routes = ["articles", "skills", "ideas", "calendar", "upload", "git"];
+  const routes = ["articles", "skills", "ideas", "calendar", "upload", "git", "system", "github-desktop"];
   for (const route of routes) {
     const source = await readFile(new URL(`../app/api/admin/${route}/route.ts`, import.meta.url), "utf8");
     assert.match(source, /requireAuth\(\)/, `${route} must require auth`);
   }
+});
+
+test("root layout declares its smooth scroll behavior for route transitions", async () => {
+  const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /data-scroll-behavior="smooth"/);
 });
