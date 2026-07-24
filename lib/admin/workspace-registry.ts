@@ -15,7 +15,7 @@ export const DEFAULT_WORKSPACE_ID:WorkspaceId="production";
 
 const workspaceMetadata:Record<WorkspaceId,Omit<AdminWorkspace,"id"|"route">>={
   intelligence:{
-    label:"智能情报",
+    label:"趋势情报",
     eyebrow:"INTELLIGENCE",
     description:"收集趋势信号，筛选值得进入生产的选题。",
   },
@@ -30,7 +30,7 @@ const workspaceMetadata:Record<WorkspaceId,Omit<AdminWorkspace,"id"|"route">>={
     description:"安排发布节奏，跟进各平台的内容状态。",
   },
   assets:{
-    label:"资产中心",
+    label:"资产管理",
     eyebrow:"ASSETS",
     description:"管理素材与 Skill 等可复用的仓库资产。",
   },

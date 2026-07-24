@@ -13,6 +13,7 @@ describe("admin workspace registry",()=>{
   it("defines the fixed workspace ids, routes, and production default",()=>{
     expect(workspaceIds).toEqual(["intelligence","production","publishing","assets"]);
     expect(ADMIN_WORKSPACES.map(workspace=>workspace.route)).toEqual(["/admin/intelligence","/admin/production","/admin/publishing","/admin/assets"]);
+    expect(ADMIN_WORKSPACES.map(workspace=>workspace.label)).toEqual(["趋势情报","内容生产","发布运营","资产管理"]);
     expect(DEFAULT_WORKSPACE_ID).toBe("production");
     expect(getWorkspace("assets").id).toBe("assets");
   });
