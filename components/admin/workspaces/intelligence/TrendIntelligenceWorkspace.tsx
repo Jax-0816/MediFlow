@@ -7,6 +7,7 @@ import { LoadErrorState,LoadingState } from "@/components/admin/shared/AsyncStat
 import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { jsonFetch } from "@/lib/admin/api-client";
 import { buildProductionCreateHandoff } from "@/lib/admin/handoff";
+import { persistThenApply } from "@/lib/admin/persistence";
 import type { CollectionResult,RecommendedTopic,Trend,TrendAnalysisResponse } from "@/lib/admin/trend-types";
 
 const RADAR_STORAGE_KEY="mediflow:trend-radar-expanded-v2";
@@ -76,43 +77,52 @@ export function TrendIntelligenceWorkspace(){
   }
 
   async function saveTrends(next:Trend[]){
-    setTrends(next);
-    await jsonFetch("/api/admin/trends",{
-      method:"PUT",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({items:next}),
-    });
+    await persistThenApply(
+      ()=>jsonFetch("/api/admin/trends",{
+        method:"PUT",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({items:next}),
+      }),
+      ()=>setTrends(next),
+    );
   }
 
   async function saveTopics(next:RecommendedTopic[]){
-    setTopics(next);
-    await jsonFetch("/api/admin/topics",{
-      method:"PUT",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({items:next}),
-    });
+    await persistThenApply(
+      ()=>jsonFetch("/api/admin/topics",{
+        method:"PUT",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({items:next}),
+      }),
+      ()=>setTopics(next),
+    );
   }
 
   async function addTrend(event:React.FormEvent){
     event.preventDefault();
     if(!form.title.trim())return;
-    const now=new Date().toISOString();
-    const item:Trend={
-      id:crypto.randomUUID(),
-      title:form.title.trim(),
-      source:form.source.trim()||"手动输入",
-      keywords:form.keywords.split(/[,，/]/).map(value=>value.trim()).filter(Boolean),
-      rawContent:form.rawContent.trim(),
-      heatScore:Number(form.heatScore)||0,
-      trendDirection:form.trendDirection,
-      analysisResult:null,
-      status:"待分析",
-      createdAt:now,
-      updatedAt:now,
-    };
-    await saveTrends([item,...trends]);
-    setSelectedId(item.id);
-    setForm({title:"",source:"AI新闻",keywords:"",rawContent:"",heatScore:80,trendDirection:"上涨"});
+    setError("");
+    try{
+      const now=new Date().toISOString();
+      const item:Trend={
+        id:crypto.randomUUID(),
+        title:form.title.trim(),
+        source:form.source.trim()||"手动输入",
+        keywords:form.keywords.split(/[,，/]/).map(value=>value.trim()).filter(Boolean),
+        rawContent:form.rawContent.trim(),
+        heatScore:Number(form.heatScore)||0,
+        trendDirection:form.trendDirection,
+        analysisResult:null,
+        status:"待分析",
+        createdAt:now,
+        updatedAt:now,
+      };
+      await saveTrends([item,...trends]);
+      setSelectedId(item.id);
+      setForm({title:"",source:"AI新闻",keywords:"",rawContent:"",heatScore:80,trendDirection:"上涨"});
+    }catch(cause){
+      setError(cause instanceof Error?cause.message:"添加热点失败");
+    }
   }
 
   async function collect(){
@@ -160,18 +170,30 @@ export function TrendIntelligenceWorkspace(){
     }
   }
 
-  async function updateTopicStatus(id:string,status:string){
-    await saveTopics(topics.map(topic=>topic.id===id?{...topic,status}:topic));
+  async function updateTopicStatus(id:string,status:string):Promise<boolean>{
+    setError("");
+    try{
+      await saveTopics(topics.map(topic=>topic.id===id?{...topic,status}:topic));
+      return true;
+    }catch(cause){
+      setError(cause instanceof Error?cause.message:"更新选题状态失败");
+      return false;
+    }
   }
 
   async function deleteTopic(topic:RecommendedTopic){
     if(!window.confirm(`确定删除这个推荐选题吗？\n\n${topic.title}`))return;
-    await saveTopics(topics.filter(item=>item.id!==topic.id));
+    setError("");
+    try{
+      await saveTopics(topics.filter(item=>item.id!==topic.id));
+    }catch(cause){
+      setError(cause instanceof Error?cause.message:"删除选题失败");
+    }
   }
 
   async function enterProduction(topic:RecommendedTopic){
-    await updateTopicStatus(topic.id,"已选择");
-    router.push(buildProductionCreateHandoff(topic.id));
+    const saved=await updateTopicStatus(topic.id,"已选择");
+    if(saved)router.push(buildProductionCreateHandoff(topic.id));
   }
 
   if(initialState==="loading")return <LoadingState label="正在加载趋势情报"/>;

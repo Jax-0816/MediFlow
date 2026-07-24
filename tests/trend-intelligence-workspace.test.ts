@@ -30,8 +30,8 @@ describe("trend intelligence workspace migration contract",()=>{
   it("selects the topic before handing its id to production create",()=>{
     const workspace=read("components/admin/workspaces/intelligence/TrendIntelligenceWorkspace.tsx");
 
-    expect(workspace).toContain('await updateTopicStatus(topic.id,"已选择")');
-    expect(workspace).toContain("router.push(buildProductionCreateHandoff(topic.id))");
+    expect(workspace).toContain('const saved=await updateTopicStatus(topic.id,"已选择");');
+    expect(workspace).toContain("if(saved)router.push(buildProductionCreateHandoff(topic.id));");
     expect(workspace).not.toContain("buildProductionCreateHandoff(topic.title)");
   });
 });
