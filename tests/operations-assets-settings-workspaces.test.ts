@@ -1,0 +1,210 @@
+import { existsSync,readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe,expect,it } from "vitest";
+import type { Article } from "@/lib/schemas";
+import type { CalendarItem } from "@/components/admin/workspaces/production/types";
+import {
+  filterArticleLibrary,
+  summarizePublishing,
+} from "@/components/admin/workspaces/operations";
+
+const root=resolve(import.meta.dirname,"..");
+const read=(path:string)=>{
+  try{return readFileSync(resolve(root,path),"utf8")}catch{return ""};
+};
+
+describe("publishing workspace migration contracts",()=>{
+  it("wires the publishing route to its standalone home",()=>{
+    const route=read("app/admin/publishing/page.tsx");
+
+    expect(route).toContain('import { PublishingHome } from "@/components/admin/workspaces/publishing/PublishingHome"');
+    expect(route).toContain("<PublishingHome/>");
+    expect(route).not.toContain("发布工作区正在迁移");
+  });
+
+  it("loads only calendar and articles on initial mount",()=>{
+    const workspace=read("components/admin/workspaces/publishing/PublishingHome.tsx");
+    const initialLoad=workspace.match(/async function loadWorkspace\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+    const endpoints=[...initialLoad.matchAll(/jsonFetch<[^>]+>\("([^"]+)"/g)].map(match=>match[1]);
+
+    expect(endpoints).toEqual([
+      "/api/admin/calendar",
+      "/api/admin/articles",
+    ]);
+  });
+
+  it("preserves calendar add, edit, channel, status, save, and delete operations",()=>{
+    const calendar=read("components/admin/workspaces/publishing/PublishingCalendar.tsx");
+
+    expect(calendar).toContain("crypto.randomUUID()");
+    expect(calendar).toContain('jsonFetch("/api/admin/calendar"');
+    expect(calendar).toContain('method:"PUT"');
+    expect(calendar).toContain("onChange(next)");
+    expect(calendar).toContain("onBlur={()=>save(items)}");
+    expect(calendar).toContain("items.filter(item=>item.id!==id)");
+    expect(calendar).toContain("<option>公众号</option>");
+    expect(calendar).toContain("<option>小红书</option>");
+    expect(calendar).toContain("<option>知乎</option>");
+    expect(calendar).toContain("<option>草稿</option>");
+    expect(calendar).toContain("<option>待发布</option>");
+    expect(calendar).toContain("<option>已发布</option>");
+  });
+
+  it("keeps the overview and pending queue read-only",()=>{
+    const workspace=read("components/admin/workspaces/publishing/PublishingHome.tsx");
+
+    expect(workspace).toContain("发布运营概览");
+    expect(workspace).toContain("待发布队列");
+    expect(workspace).not.toContain("/api/admin/publish");
+    expect(workspace).not.toContain("autoPublish");
+  });
+});
+
+describe("asset workspace migration contracts",()=>{
+  it("wires the asset route to its standalone home",()=>{
+    const route=read("app/admin/assets/page.tsx");
+
+    expect(route).toContain('import { AssetHome } from "@/components/admin/workspaces/assets/AssetHome"');
+    expect(route).toContain("<AssetHome/>");
+    expect(route).not.toContain("资产工作区正在迁移");
+  });
+
+  it("loads only articles, skills, and calendar on initial mount",()=>{
+    const workspace=read("components/admin/workspaces/assets/AssetHome.tsx");
+    const initialLoad=workspace.match(/async function loadWorkspace\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+    const endpoints=[...initialLoad.matchAll(/jsonFetch<[^>]+>\("([^"]+)"/g)].map(match=>match[1]);
+
+    expect(endpoints).toEqual([
+      "/api/admin/articles",
+      "/api/admin/skills",
+      "/api/admin/calendar",
+    ]);
+  });
+
+  it("keeps article search, every status, new/edit, and the production editor",()=>{
+    const library=read("components/admin/workspaces/assets/ArticleLibrary.tsx");
+
+    expect(library).toContain('import { ArticleEditor } from "@/components/admin/workspaces/production/ArticleEditor"');
+    expect(library).toContain("<ArticleEditor");
+    expect(library).toContain("blankArticle()");
+    expect(library).toContain("setEditing(article)");
+    expect(library).toContain("contentStatusLabels");
+    expect(library).toContain('"idea","draft","review","scheduled","published","archived"');
+    expect(library).toContain("搜索标题、摘要、标签或正文");
+  });
+
+  it("keeps Skill downloads and repository instructions",()=>{
+    const library=read("components/admin/workspaces/assets/SkillLibrary.tsx");
+
+    expect(library).toContain('href={`/downloads/${skill.slug}.zip`}');
+    expect(library).toContain("content/skills");
+    expect(library).toContain("SKILL.md");
+    expect(library).toContain("npm run skills:pack");
+    expect(library).toContain("完整 front matter");
+  });
+
+  it("keeps media upload endpoint and file constraints",()=>{
+    const library=read("components/admin/workspaces/assets/MediaLibrary.tsx");
+
+    expect(library).toContain('jsonFetch<{path:string}>("/api/admin/upload"');
+    expect(library).toContain('method:"POST"');
+    expect(library).toContain('accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"');
+    expect(library).toContain("单个文件不超过 8MB");
+  });
+});
+
+describe("settings workspace migration contracts",()=>{
+  it("wires the settings route to the extracted workspace",()=>{
+    const route=read("app/admin/settings/page.tsx");
+
+    expect(route).toContain('import { SettingsWorkspace } from "@/components/admin/workspaces/settings/SettingsWorkspace"');
+    expect(route).toContain("<SettingsWorkspace/>");
+    expect(route).not.toContain("设置模块正在迁移");
+  });
+
+  it("loads only git and system status and preserves GitHub Desktop action",()=>{
+    const workspace=read("components/admin/workspaces/settings/SettingsWorkspace.tsx");
+    const initialLoad=workspace.match(/async function loadWorkspace\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
+    const endpoints=[...initialLoad.matchAll(/jsonFetch<[^>]+>\("([^"]+)"/g)].map(match=>match[1]);
+
+    expect(endpoints).toEqual([
+      "/api/admin/git",
+      "/api/admin/system",
+    ]);
+    expect(workspace).toContain('jsonFetch("/api/admin/github-desktop"');
+    expect(workspace).toContain('method:"POST"');
+    expect(workspace).toContain("ADMIN_PASSWORD");
+    expect(workspace).toContain("SESSION_SECRET");
+    expect(workspace).toContain("AI_API_KEY");
+    expect(workspace).toContain("跨设备清单");
+  });
+});
+
+describe("legacy monolith removal contract",()=>{
+  it("removes AdminApp after all routes use standalone workspaces",()=>{
+    expect(existsSync(resolve(root,"components/AdminApp.tsx"))).toBe(false);
+
+    const routeSources=[
+      "app/admin/page.tsx",
+      "app/admin/intelligence/page.tsx",
+      "app/admin/production/page.tsx",
+      "app/admin/production/create/page.tsx",
+      "app/admin/publishing/page.tsx",
+      "app/admin/assets/page.tsx",
+      "app/admin/settings/page.tsx",
+    ].map(read).join("\n");
+    expect(routeSources).not.toContain("AdminApp");
+  });
+});
+
+describe("operations summary helpers",()=>{
+  const article=(slug:string,status:Article["status"],updatedAt:string):Article=>({
+    title:`Article ${slug}`,
+    slug,
+    summary:`Summary for ${slug}`,
+    cover:"",
+    category:"AI 电商",
+    tags:["AI"],
+    status,
+    createdAt:updatedAt,
+    updatedAt,
+    publishedAt:"",
+    seoTitle:"",
+    seoDescription:"",
+    body:`Body for ${slug}`,
+    channels:{wechat:"",xiaohongshu:"",zhihu:""},
+  });
+  const articles=[
+    article("older-draft","draft","2026-07-20T00:00:00.000Z"),
+    article("review-item","review","2026-07-22T00:00:00.000Z"),
+    article("newer-draft","draft","2026-07-23T00:00:00.000Z"),
+    article("published-item","published","2026-07-21T00:00:00.000Z"),
+  ];
+  const calendar:CalendarItem[]=[
+    {id:"3",title:"Done",date:"2026-07-25",channel:"知乎",status:"已发布"},
+    {id:"2",title:"Later",date:"2026-07-27",channel:"小红书",status:"待发布"},
+    {id:"1",title:"Next",date:"2026-07-26",channel:"公众号",status:"草稿"},
+  ];
+
+  it("summarizes loaded publishing data and orders the pending queue by date",()=>{
+    expect(summarizePublishing(articles,calendar)).toEqual({
+      articleCount:4,
+      publishedArticleCount:1,
+      scheduledArticleCount:0,
+      calendarCount:3,
+      pendingCount:2,
+      pendingQueue:[calendar[2],calendar[1]],
+    });
+  });
+
+  it("filters every article status and searches legacy metadata/body fields",()=>{
+    expect(filterArticleLibrary(articles,"draft","")).toEqual([
+      articles[2],
+      articles[0],
+    ]);
+    expect(filterArticleLibrary(articles,"all","review")).toEqual([articles[1]]);
+    expect(filterArticleLibrary(articles,"all","审核")).toEqual([articles[1]]);
+    expect(filterArticleLibrary(articles,"all","Body for published")).toEqual([articles[3]]);
+    expect(filterArticleLibrary(articles,"archived","")).toEqual([]);
+  });
+});
