@@ -22,3 +22,8 @@ test("admin APIs require an authenticated session", async () => {
     assert.match(source, /requireAuth\(\)/, `${route} must require auth`);
   }
 });
+
+test("root layout declares its smooth scroll behavior for route transitions", async () => {
+  const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /data-scroll-behavior="smooth"/);
+});
