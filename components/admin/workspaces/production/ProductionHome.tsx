@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect,useState } from "react";
+import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
-import { ChevronRight,FileText,Plus,Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronRight,Clapperboard,FileText,Plus,Search } from "lucide-react";
 import { ArticleEditor } from "@/components/admin/workspaces/production/ArticleEditor";
 import { LoadErrorState,LoadingState } from "@/components/admin/shared/AsyncState";
 import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { reconcileSavedArticle } from "@/components/admin/workspaces/operations";
 import { jsonFetch } from "@/lib/admin/api-client";
-import { contentStatusLabels,type Article } from "@/lib/schemas";
+import { contentStatusLabels,type Article,type VideoProject } from "@/lib/schemas";
+import { createVideoProjectLauncher } from "./video-operations";
 import type { CalendarItem } from "./types";
 
 type ArticleResponse={items:Article[]};
 type CalendarResponse={items:CalendarItem[]};
+type VideoProjectResponse={item:VideoProject};
 type QueueFilter="active"|"draft"|"review"|"scheduled";
 
 const activeStatuses=new Set<Article["status"]>(["draft","review","scheduled"]);
@@ -34,6 +37,10 @@ const blankArticle=():Article=>({
 });
 
 export function ProductionHome(){
+  const router=useRouter();
+  const videoLauncher=useRef(createVideoProjectLauncher(
+    (url,options)=>jsonFetch<VideoProjectResponse>(url,options),
+  )).current;
   const [articles,setArticles]=useState<Article[]>([]);
   const [calendar,setCalendar]=useState<CalendarItem[]>([]);
   const [initialState,setInitialState]=useState<"loading"|"ready"|"error">("loading");
@@ -41,6 +48,8 @@ export function ProductionHome(){
   const [editing,setEditing]=useState<Article|null>(null);
   const [filter,setFilter]=useState<QueueFilter>("active");
   const [query,setQuery]=useState("");
+  const [creatingVideo,setCreatingVideo]=useState("");
+  const [videoError,setVideoError]=useState("");
 
   async function loadWorkspace(){
     setInitialState("loading");
@@ -72,6 +81,19 @@ export function ProductionHome(){
     const originalEditingSlug=editing?.slug||"";
     setArticles(items=>reconcileSavedArticle(items,article,originalEditingSlug));
     setEditing(close?null:article);
+  }
+
+  async function createVideo(article:Article){
+    if(creatingVideo)return;
+    setCreatingVideo(article.slug);
+    setVideoError("");
+    try{
+      const result=await videoLauncher(article.slug);
+      if(result.status==="created")router.push(result.href);
+    }catch(cause){
+      setVideoError(cause instanceof Error?cause.message:"视频项目创建失败");
+      setCreatingVideo("");
+    }
   }
 
   if(editing){
@@ -117,7 +139,10 @@ export function ProductionHome(){
       eyebrow="PRODUCTION"
       title="内容生产"
       copy="把草稿推进到人工审核和待发布，继续编辑正文、平台稿与发布信息。"
-      action={<Link className="admin-primary" href="/admin/production/create"><Plus size={17}/>AI 创作</Link>}
+      action={<div className="production-title-actions">
+        <Link href="/admin/production/video"><Clapperboard size={17}/>视频生产</Link>
+        <Link className="admin-primary" href="/admin/production/create"><Plus size={17}/>AI 创作</Link>
+      </div>}
     />
     <section className="content-overview" aria-label="内容生产概览">
       {overview.map(([label,value,copy])=><article key={label}>
@@ -144,17 +169,29 @@ export function ProductionHome(){
         <div><span>生产队列</span><b>{shown.length} 篇内容</b></div>
         <button className="admin-primary" type="button" onClick={()=>setEditing(blankArticle())}><Plus size={16}/>空白文章</button>
       </header>
+      {videoError&&<p className="video-create-error" role="alert">{videoError}</p>}
       <div className="content-list">
-        {shown.map(article=><button key={article.slug} onClick={()=>setEditing(article)}>
-          <div className="doc-icon"><FileText/></div>
-          <div>
-            <b>{article.title}</b>
-            <span>{article.summary}</span>
-            <small>{article.category} · {article.tags.length?article.tags.join(" / "):"无标签"} · 更新于 {new Date(article.updatedAt||article.createdAt).toLocaleDateString("zh-CN")}</small>
-          </div>
-          <em className={`status ${article.status}`}>{contentStatusLabels[article.status]}</em>
-          <ChevronRight/>
-        </button>)}
+        {shown.map(article=><article className="content-article-row" key={article.slug}>
+          <button className="content-article-open" type="button" onClick={()=>setEditing(article)}>
+            <div className="doc-icon"><FileText/></div>
+            <div>
+              <b>{article.title}</b>
+              <span>{article.summary}</span>
+              <small>{article.category} · {article.tags.length?article.tags.join(" / "):"无标签"} · 更新于 {new Date(article.updatedAt||article.createdAt).toLocaleDateString("zh-CN")}</small>
+            </div>
+            <em className={`status ${article.status}`}>{contentStatusLabels[article.status]}</em>
+            <ChevronRight/>
+          </button>
+          <button
+            className="content-video-create"
+            type="button"
+            disabled={Boolean(creatingVideo)}
+            onClick={()=>{void createVideo(article)}}
+          >
+            <Clapperboard size={15}/>
+            {creatingVideo===article.slug?"正在创建…":"创建视频"}
+          </button>
+        </article>)}
         {!shown.length&&<div className="content-empty">
           <FileText/>
           <b>{queue.length?"没有匹配的内容":"当前队列为空"}</b>
