@@ -46,13 +46,17 @@ export function reconcileArticleCalendar({
   platforms.forEach(platform=>{
     const channel=platformLabels[platform];
     const existingIndex=next.findIndex(item=>
-      item.channel===channel&&linkedTitles.has(item.title),
+      item.mediaType!=="video"
+      &&!item.videoProjectId
+      &&item.channel===channel
+      &&linkedTitles.has(item.title),
     );
     const synced={
       title:article.title,
       date,
       channel,
       status,
+      mediaType:"article" as const,
     };
 
     if(existingIndex>=0)next[existingIndex]={...next[existingIndex],...synced};

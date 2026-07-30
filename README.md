@@ -7,21 +7,22 @@ MediFlow 是一个本地优先的个人 AI 内容操作系统：把趋势信号�
 私有后台由共享的登录壳和四个清晰边界的工作区组成：
 
 - **趋势情报**（`/admin/intelligence`）：采集或手动记录 AI 热点，进行趋势分析并形成推荐选题。
-- **内容生产**（`/admin/production`）：将选题推进为提纲、正文、平台版本、人工审核和待发布文章；`/admin/production/create` 是 AI 创作入口。
-- **发布运营**（`/admin/publishing`）：维护公众号、小红书和知乎的人工发布排期与状态。
-- **资产管理**（`/admin/assets`）：查看内容资产，上传图片或附件，并管理仓库中的 Skill。
+- **内容生产**（`/admin/production`）：将选题推进为提纲、正文、平台版本、人工审核和待发布文章；`/admin/production/create` 是 AI 创作入口，`/admin/production/video` 负责把文章制作成竖屏图片视频。
+- **发布运营**（`/admin/publishing`）：维护公众号、小红书、知乎及已渲染视频的人工发布排期与状态。
+- **资产管理**（`/admin/assets`）：查看文章与视频项目，上传公开图片或附件，并管理仓库中的 Skill。
 
-核心流转是：**热点信号 → AI 趋势分析 → 推荐选题 → 内容生产 → 人工审核 → 发布排期 → 人工发布 → 公开站展示**。在趋势情报中选择“进入生产”会以 `topicId` 将选题带到创作入口；保存为草稿后，仍须人工核对并决定审核、排期与发布。后台不自动调用第三方平台发布接口。
+核心流转是：**热点信号 → AI 趋势分析 → 推荐选题 → 内容生产 → 人工审核 → 发布排期 → 人工发布 → 公开站展示**。文章还可以分支为：**文章 → 6–10 个分镜 → GPT 手动生图 → 上传图片与可选配音 → 本地 Remotion 渲染 → 人工发布排期**。在趋势情报中选择“进入生产”会以 `topicId` 将选题带到创作入口；保存为草稿后，仍须人工核对并决定审核、排期与发布。后台不自动调用图片生成或第三方平台发布接口。
 
 `/admin` 会跳转到浏览器中上次使用的工作区（默认内容生产）；进入任一工作区路由（包括直接打开链接和跨工作区交接）都会保存该偏好。系统设置位于全局页头的 `/admin/settings`，不属于四个业务工作区，也不会覆盖工作区偏好。完整边界、接口与扩展规则见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 功能
 
 - 公开站：首页、文章、分类/标签筛选、搜索、Skill 库、详情页、ZIP 下载、RSS、Sitemap、关于页。
-- 私有工作台：趋势采集与分析、推荐选题、AI 创作、内容队列、人工审核、发布日历、素材上传、Skill 资产和同步状态。
+- 私有工作台：趋势采集与分析、推荐选题、AI 创作、内容队列、文章转视频、人工审核、发布日历、素材上传、Skill 资产和同步状态。
 - 内容安全：公开页面只读取发布时间已到的 `published` 内容；草稿、审核、待发布、未来发布和归档内容不会出现在公开页面。
 - 本地写入：文章和 Skill 写入经过结构验证、安全路径检查和原子替换；业务 JSON 以格式化的原子写入保存。删除内容建议先改为归档。
 - AI 接口：兼容 OpenAI Chat Completions API，支持选题、提纲、正文、SEO、多平台改写、封面提示词和趋势分析。
+- 图片视频：默认生成 1080×1920、9:16、30fps、30–60 秒的本地 MP4；图片由用户在 GPT 中手动生成，MediFlow 只生成提示词、接收上传并执行电影化运镜、字幕和转场。
 
 ## 首次运行
 
@@ -49,6 +50,12 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
 `.env.local` 已被 Git 忽略，不会随代码提交。没有配置 `AI_API_KEY` 时，其余工作台功能仍可使用，AI 创作和趋势分析会给出明确提示。
+
+视频渲染会自动查找本机 Chrome。使用其他 Chromium 可在 `.env.local` 配置绝对路径：
+
+```dotenv
+MEDIFLOW_BROWSER_EXECUTABLE=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+```
 
 ## 内容与目录
 
@@ -78,6 +85,13 @@ data/
   calendar.json             # 发布日历
   ideas.json                # 保留的历史/通用选题数据
   settings.json             # 非敏感站点设置
+  video-projects/           # 纳入 Git 的视频项目 JSON 元数据
+.mediflow/                  # Git 忽略：私有图片、音频、缓存、工具与 MP4
+  video-projects/<id>/
+  tools/video-shotcraft/
+video/remotion/             # 图片视频 Remotion 组合
+scripts/
+  install-video-shotcraft.mjs
 public/
   uploads/                  # 后台上传的封面和附件
   downloads/                # 构建/启动时生成的 Skill ZIP
@@ -97,6 +111,24 @@ docs/
 6. 只有状态为 `published` 且发布时间已到的文章或 Skill 才会被公开站读取；用 GitHub Desktop 检查差异、提交并推送。
 
 MediFlow 不在网页中保存 GitHub 凭据，也不会自动执行 `pull`、`push` 或第三方平台发布。
+
+## 图片视频流程
+
+1. 在内容生产的文章行点击“创建视频”，或进入 `/admin/production/video` 选择已有项目。
+2. 生成并人工校对 6–10 个分镜、字幕、旁白和 GPT 生图提示词。
+3. 复制提示词到 GPT 手动生成 9:16 图片，再逐幕上传；如需配音，另行录制并上传 MP3、WAV 或 M4A。MediFlow 不调用生图 API，也不自动 TTS。
+4. 确认图片顺序和素材完整后点击本地渲染。完成的 MP4 留在 `.mediflow/video-projects/<id>/output/`，通过登录保护的接口下载。
+5. 在发布运营中选择视频号、抖音或小红书和日期，点击“加入人工发布排期”。这一步只生成待办并将项目标记为已排期，不会自动发布或代替人工确认。
+
+MediFlow 内置少量稳定的镜头运动，并可选安装固定版本的 `video-shotcraft` 作为镜头语言参考：
+
+```bash
+npm run video:setup
+```
+
+该命令把固定提交安装到 `.mediflow/tools/video-shotcraft/`，不会把上游仓库或其媒体素材加入 Git。基础渲染不依赖此命令，离线时也可继续使用内置镜头配方。
+
+Remotion 4.x 使用其独立许可证：个人、非营利组织，以及最多 3 名员工的营利组织可免费使用；超过 3 名员工的营利组织需要 Company License。升级到 Remotion 5.x 前必须重新核对条款，正式商用时也请以 [Remotion 当前许可证](https://www.remotion.dev/license) 为准。`video-shotcraft` 参考库使用 Apache-2.0，MediFlow 不批量引入其音频素材。
 
 ## GitHub 与换电脑
 
@@ -118,7 +150,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-真实口令和 API 密钥不会跟随 Git，请在每台电脑单独配置 `.env.local`。切换电脑前先 Push，开始工作前先 Pull。若 Markdown 或 JSON 发生冲突，保留两边需要的内容、删除冲突标记，再重新构建验证；不要用强制覆盖命令处理内容冲突。
+真实口令和 API 密钥不会跟随 Git，请在每台电脑单独配置 `.env.local`。视频项目 JSON 会跟随 Git，但 `.mediflow/` 中的图片、音频和 MP4 不会；换电脑前请单独备份并复制 `.mediflow/video-projects/`，需要镜头参考库时重新运行 `npm run video:setup` 即可。若只恢复了 JSON，项目会保留分镜与提示词并提示重新上传缺失素材，不会把私有文件错误地公开。
+
+切换电脑前先 Push，开始工作前先 Pull。若 Markdown 或 JSON 发生冲突，保留两边需要的内容、删除冲突标记，再重新构建验证；不要用强制覆盖命令处理内容冲突。渲染失败时，先检查素材是否完整及 `MEDIFLOW_BROWSER_EXECUTABLE`，修复后在原项目重试，勿删除项目目录。
 
 ## 验证与构建
 

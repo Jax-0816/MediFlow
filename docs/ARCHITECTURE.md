@@ -9,9 +9,9 @@ MediFlow 是本地优先的个人 AI 内容操作系统。它把内容工作拆�
 | 工作区 | 路由 | 负责什么 | 不负责什么 |
 | --- | --- | --- | --- |
 | 趋势情报 | `/admin/intelligence` | 热点信号、趋势分析、推荐选题 | 文章编辑、发布排期、素材与 Skill 管理 |
-| 内容生产 | `/admin/production`、`/admin/production/create` | 草稿、AI 创作、审核准备、平台版本 | 趋势采集、最终第三方平台发布 |
-| 发布运营 | `/admin/publishing` | 发布日历、平台任务、人工发布状态 | 生成或修改趋势与 Skill |
-| 资产管理 | `/admin/assets` | 内容资产浏览、上传素材、Skill 浏览与管理指引 | 趋势评分、发布自动化 |
+| 内容生产 | `/admin/production`、`/admin/production/create`、`/admin/production/video` | 草稿、AI 创作、审核准备、平台版本、文章转图片视频 | 趋势采集、最终第三方平台发布 |
+| 发布运营 | `/admin/publishing` | 图文与已渲染视频的发布日历、平台任务、人工发布状态 | 视频渲染、自动发布、平台凭据 |
+| 资产管理 | `/admin/assets` | 文章与视频项目浏览、上传素材、Skill 浏览与管理指引 | 趋势评分、发布自动化 |
 
 ## 路由、导航与数据加载
 
@@ -22,9 +22,9 @@ MediFlow 是本地优先的个人 AI 内容操作系统。它把内容工作拆�
 | 工作区 | 初始读取 | 写入/动作接口 | 持久化位置 |
 | --- | --- | --- | --- |
 | 趋势情报 | `GET /api/admin/trends`、`GET /api/admin/topics` | `PUT /api/admin/trends`、`PUT /api/admin/topics`、`POST /api/admin/trend-sources/collect`、`POST /api/ai/trend-analysis` | `data/trends.json`、`data/topics.json`、`data/trend-collections.json` |
-| 内容生产 | 首页：`GET /api/admin/articles`、`GET /api/admin/calendar`；创作入口带 `topicId` 时：`GET /api/admin/topics` | `POST /api/admin/articles`、`PUT /api/admin/calendar`、`POST /api/ai/generate` | `content/articles/posts/<slug>.md`、`data/calendar.json` |
-| 发布运营 | `GET /api/admin/calendar`、`GET /api/admin/articles` | `PUT /api/admin/calendar` | `data/calendar.json` |
-| 资产管理 | `GET /api/admin/articles`、`GET /api/admin/skills`、`GET /api/admin/calendar` | 文章编辑：`POST /api/admin/articles`；上传：`POST /api/admin/upload` | 文章 Markdown、`content/skills/<slug>/SKILL.md`、`public/uploads/`、以及编辑文章时的日历 JSON |
+| 内容生产 | 首页：`GET /api/admin/articles`、`GET /api/admin/calendar`；创作入口带 `topicId` 时：`GET /api/admin/topics`；视频页：`GET /api/admin/video-projects` | 文章与日历原有接口；视频项目 CRUD、分镜生成、私有素材上传与本地渲染接口 | 文章 Markdown、`data/calendar.json`、`data/video-projects/*.json`、`.mediflow/video-projects/` |
+| 发布运营 | 基础页先读 `GET /api/admin/calendar`、`GET /api/admin/articles`；视频队列独立读 `GET /api/admin/video-projects` | `PUT /api/admin/calendar`；`POST /api/admin/video-projects/<id>/schedule` | `data/calendar.json`、视频项目状态 JSON |
+| 资产管理 | 基础页读 `GET /api/admin/articles`、`GET /api/admin/skills`、`GET /api/admin/calendar`；打开视频标签时才读 `GET /api/admin/video-projects` | 文章编辑：`POST /api/admin/articles`；公开素材上传：`POST /api/admin/upload` | 文章 Markdown、Skill、`public/uploads/`、日历 JSON；视频项目只读展示 |
 
 资产管理读取日历仅为了让其共享文章编辑器同步关联发布任务；这不是发布运营职责的迁移。Skill 数据来自目录扫描，后台当前提供 `POST /api/admin/skills` 以保存 Skill，但资产页的常规新增方式仍是手动放入 `content/skills/<slug>/` 后打包。
 
@@ -47,6 +47,17 @@ MediFlow 是本地优先的个人 AI 内容操作系统。它把内容工作拆�
 - 趋势、推荐选题、采集历史、日历、历史/通用选题和非敏感设置位于 `data/*.json`。JSON 以缩进格式原子写入，保持可读和可 Git diff。
 - 上传仅接受 JPG、PNG、WebP、GIF、PDF，单文件不超过 8MB，并写入 `public/uploads/` 的受控文件名。
 - AI 可以生成趋势判断、选题角度、提纲、正文、元数据、封面提示词和平台改写；AI 不能自行确认事实、改变为已发布状态、提交 Git 或发布到外部平台。人工必须审核事实、价格、日期、数据、引用与表达，并在各平台后台手动发布。
+
+### 图片视频的存储与状态
+
+- 视频项目元数据经 `videoProjectSchema` 校验后原子写入 `data/video-projects/<id>.json`，纳入 Git。项目固定为 1080×1920、9:16、30fps、6–10 幕、总时长 30–60 秒。
+- 分镜图片、旁白、背景音乐、渲染缓存、MP4 和可选的 `video-shotcraft` 参考库写入 `.mediflow/`。该目录被 Git 忽略，也不属于 Next.js 的 `public/` 静态目录。
+- 私有素材使用安全 basename 保存，只能通过已认证的素材、输出接口访问。项目 JSON 不保存绝对路径，目录层级由服务端安全 resolver 决定。
+- 用户在 GPT 中手动生成图片；MediFlow 不调用生图 API。旁白文本可由模型辅助生成，但音频由用户上传，不接入自动 TTS。
+- 渲染器只接受素材完整的项目，使用 Remotion 组合确定性运镜、字幕、转场及可选音频。状态由服务端在 `ready → rendering → rendered` 或 `failed` 之间更新，客户端不能伪造。
+- `POST /api/admin/video-projects/<id>/schedule` 只接受已渲染项目、日期和允许的平台，创建或更新一条“待发布”日历任务，并由服务端将项目更新为 `scheduled`。进程内串行队列覆盖项目、日历读取和两次写入；日历失败时回滚项目，若回滚也失败则保留可重试的 `scheduled` 状态并返回明确恢复错误。它不接受客户端提交 `published`，最终发布仍由人工完成。
+- `npm run video:setup` 只把固定提交的 `video-shotcraft` 安装到 `.mediflow/tools/video-shotcraft/` 作为镜头参考；基础渲染使用 MediFlow 内置配方，不依赖上游仓库或其音频素材。
+- Remotion 4.x 当前允许个人、非营利组织和最多 3 名员工的营利组织免费使用；超过 3 名员工的营利组织需要 Company License。升级到 5.x 前必须重新核对条款；`video-shotcraft` 参考代码按 Apache-2.0 使用。
 
 ## 公开可见性闸门
 
@@ -75,6 +86,11 @@ content/
   articles/posts/                # Markdown 文章
   skills/<slug>/SKILL.md         # Skill 源文件
 data/                            # 可 Git diff 的业务 JSON
+  video-projects/<id>.json       # 视频分镜、提示词和状态
+.mediflow/                       # Git 忽略的私有二进制与本地工具
+  video-projects/<id>/           # images、audio、output 与缓存
+  tools/video-shotcraft/         # 可选固定版本镜头参考库
+video/remotion/                  # 本地图片视频组合
 public/uploads/                  # 受控上传文件
 public/downloads/                # 生成的 Skill ZIP
 ```
@@ -87,4 +103,8 @@ public/downloads/                # 生成的 Skill ZIP
 4. 所有写入保持 schema 校验、安全路径校验和原子写入；客户端状态只能在成功写入后作为最终状态确认。JSON 要格式化，Markdown 要保留 Front Matter 约束。
 5. 新增公开内容类型必须复用或加强 `published` 加发布时间的可见性闸门，并验证公开页面、搜索、RSS 和 Sitemap 不会读取未发布内容。
 6. 不在网页、仓库数据或日志中保存 API Key、平台登录凭据、会话 Cookie 或 GitHub 凭据；不新增自动 `pull`、`push` 或第三方平台自动发布。
-7. 更新功能时同步检查本文件、README、TODO 和 AGENTS.md；短视频及趋势中心扩张仍属于未来评估范围，不能作为无关变更顺手加入。
+7. 更新功能时同步检查本文件、README、TODO 和 AGENTS.md；趋势中心扩张、自动生图、自动 TTS、生成式图生视频与自动发布仍不在当前范围，不能作为无关变更顺手加入。
+
+## 视频恢复与迁移
+
+Git 可恢复 `data/video-projects/` 中的分镜、提示词和状态，但不会恢复 `.mediflow/` 中的二进制。换电脑时应单独复制 `.mediflow/video-projects/`，或在目标电脑按原分镜重新上传图片与音频；镜头参考库可通过 `npm run video:setup` 重建。渲染失败不会删除原素材，先检查素材引用和 `MEDIFLOW_BROWSER_EXECUTABLE`，再在同一项目重试。
