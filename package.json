@@ -13,9 +13,12 @@
     "test:unit": "vitest run --config vitest.config.ts",
     "skills:pack": "node scripts/package-skills.mjs",
     "trends:collect": "node scripts/collect-trends.mjs",
+    "video:setup": "node scripts/install-video-shotcraft.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {
+    "@remotion/bundler": "4.0.500",
+    "@remotion/renderer": "4.0.500",
     "adm-zip": "^0.6.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.24.0",
@@ -23,6 +26,7 @@
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-markdown": "^10.1.0",
+    "remotion": "4.0.500",
     "zod": "^4.4.3"
   },
   "devDependencies": {
