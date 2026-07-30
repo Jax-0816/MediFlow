@@ -65,6 +65,104 @@ export const trendAnalysisSchema = z.object({
   score: z.number().min(0).max(100).default(0),
 });
 
+export const videoProjectStatuses = [
+  "storyboard",
+  "awaiting-assets",
+  "ready",
+  "rendering",
+  "rendered",
+  "failed",
+  "scheduled",
+  "published",
+  "archived",
+] as const;
+
+export const videoMotionTypes = [
+  "push-in",
+  "pull-out",
+  "pan-left",
+  "pan-right",
+  "float",
+  "parallax",
+  "hold",
+] as const;
+
+export const videoProjectIdSchema = z.string()
+  .min(2)
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "视频项目 ID 只能包含小写字母、数字和连字符");
+
+export const videoAssetFilenameSchema = z.string().max(240).refine((value) => {
+  if (value === "") return true;
+  return value === value.trim()
+    && !value.startsWith(".")
+    && !value.includes("..")
+    && !value.includes("/")
+    && !value.includes("\\")
+    && !/^[a-z]:/iu.test(value)
+    && !/[\u0000-\u001f\u007f]/u.test(value);
+}, "素材引用必须是安全的单个文件名");
+
+export const videoSceneSchema = z.object({
+  id: videoProjectIdSchema,
+  order: z.number().int().min(1).max(10),
+  caption: z.string().min(1).max(160),
+  narration: z.string().max(800),
+  imagePrompt: z.string().min(2).max(2000),
+  imageFile: videoAssetFilenameSchema.default(""),
+  durationFrames: z.number().int().min(1).max(1800),
+  shotRecipe: z.string().min(1).max(80),
+  motion: z.enum(videoMotionTypes),
+});
+
+export const videoProjectSchema = z.object({
+  id: videoProjectIdSchema,
+  articleSlug: slug,
+  articleTitle: z.string().min(2).max(120),
+  title: z.string().min(2).max(120),
+  aspectRatio: z.literal("9:16"),
+  width: z.literal(1080),
+  height: z.literal(1920),
+  fps: z.literal(30),
+  status: z.enum(videoProjectStatuses),
+  styleDirection: z.string().min(1).max(1000),
+  scenes: z.array(videoSceneSchema).min(6).max(10),
+  narrationFile: videoAssetFilenameSchema.default(""),
+  bgmFile: videoAssetFilenameSchema.default(""),
+  outputFile: videoAssetFilenameSchema.default(""),
+  error: z.string().max(2000).default(""),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+}).superRefine((project, context) => {
+  const totalFrames = project.scenes.reduce((sum, scene) => sum + scene.durationFrames, 0);
+  if (totalFrames < project.fps * 30 || totalFrames > project.fps * 60) {
+    context.addIssue({
+      code: "custom",
+      path: ["scenes"],
+      message: "视频总时长必须在 30 到 60 秒之间",
+    });
+  }
+  if (new Set(project.scenes.map((scene) => scene.id)).size !== project.scenes.length) {
+    context.addIssue({
+      code: "custom",
+      path: ["scenes"],
+      message: "分镜 ID 不能重复",
+    });
+  }
+  const ordered = project.scenes.map((scene) => scene.order).sort((a, b) => a - b);
+  if (new Set(ordered).size !== ordered.length || ordered.some((order, index) => order !== index + 1)) {
+    context.addIssue({
+      code: "custom",
+      path: ["scenes"],
+      message: "分镜顺序必须从 1 开始且连续不重复",
+    });
+  }
+});
+
 export type Article = z.infer<typeof articleSchema>;
 export type Skill = z.infer<typeof skillSchema>;
 export type TrendAnalysisResult = z.infer<typeof trendAnalysisSchema>;
+export type VideoMotion = (typeof videoMotionTypes)[number];
+export type VideoProjectStatus = (typeof videoProjectStatuses)[number];
+export type VideoScene = z.infer<typeof videoSceneSchema>;
+export type VideoProject = z.infer<typeof videoProjectSchema>;

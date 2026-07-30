@@ -43,6 +43,9 @@ tsconfig.tsbuildinfo
 /outputs/
 /work/
 
+# MediFlow private video assets, render cache, tools, and MP4 output
+/.mediflow/
+
 # Graphify local runtime/cache
 graphify-out/.graphify_python
 graphify-out/.graphify_root
