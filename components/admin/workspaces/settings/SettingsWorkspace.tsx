@@ -15,7 +15,7 @@ import { LoadErrorState,LoadingState } from "@/components/admin/shared/AsyncStat
 import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { jsonFetch } from "@/lib/admin/api-client";
 
-type GitStatus={dirty:boolean;count:number;checkedAt:string};
+type GitStatus={dirty:boolean;count:number;syncableCount?:number;generatedCount?:number;totalCount?:number;checkedAt:string};
 type SystemStatus={
   adminPasswordConfigured:boolean;
   sessionSecretConfigured:boolean;
@@ -43,6 +43,8 @@ function ConfigBadge({ok}:{ok:boolean}){
 function StatusBanner({gitStatus}:{gitStatus:GitStatus}){
   const [opening,setOpening]=useState(false);
   const [message,setMessage]=useState("");
+  const generatedCount=gitStatus.generatedCount ?? 0;
+  const hasGeneratedOnly=!gitStatus.dirty&&generatedCount>0;
 
   async function openDesktop(){
     setOpening(true);
@@ -61,8 +63,8 @@ function StatusBanner({gitStatus}:{gitStatus:GitStatus}){
     <div>
       <GitBranch/>
       <span>同步状态</span>
-      <h2>{gitStatus.dirty?`有 ${gitStatus.count} 项本地改动待同步`:"工作区已同步，可安全切换设备"}</h2>
-      <p>{gitStatus.dirty?"先在 GitHub Desktop 查看差异并提交，再 Push 到私有仓库。":"内容资产已经处于干净状态，换电脑前仍建议确认最新 Pull。"}</p>
+      <h2>{gitStatus.dirty?`有 ${gitStatus.count} 项功能改动待同步`:hasGeneratedOnly?`代码已同步，另有 ${generatedCount} 项本地生成内容`:"工作区已同步，可安全切换设备"}</h2>
+      <p>{gitStatus.dirty?"先在 GitHub Desktop 查看差异并提交，再 Push 到私有仓库。":hasGeneratedOnly?"这些是趋势、草稿、视频项目或图谱输出，可按需保留在本机，不影响功能代码同步。":"内容资产已经处于干净状态，换电脑前仍建议确认最新 Pull。"}</p>
       {message&&<small role="status">{message}</small>}
     </div>
     <button onClick={openDesktop} disabled={opening}>
@@ -111,9 +113,10 @@ function ConfigHealthGrid({systemStatus}:{systemStatus:SystemStatus}){
 }
 
 function SyncChecklist({gitStatus}:{gitStatus:GitStatus}){
+  const generatedCount=gitStatus.generatedCount ?? 0;
   const steps=[
     ["保存并确认内容","所有文章、Skill、素材先在工作台内确认。","done",Check],
-    ["在 GitHub Desktop 查看并提交改动",gitStatus.dirty?`当前有 ${gitStatus.count} 项改动等待提交。`:"暂无本地改动需要提交。",gitStatus.dirty?"current":"done",GitBranch],
+    ["在 GitHub Desktop 查看并提交改动",gitStatus.dirty?`当前有 ${gitStatus.count} 项功能改动等待提交。`:generatedCount>0?`暂无功能改动需要提交，另有 ${generatedCount} 项本地生成内容。`:"暂无本地改动需要提交。",gitStatus.dirty?"current":"done",GitBranch],
     ["Push 到私有 GitHub 仓库","把本机内容资产推送到远端仓库。",gitStatus.dirty?"next":"done",ChevronRight],
     ["其他电脑 Pull 后运行 npm install","换设备时先拉取仓库，再安装依赖。","next",Terminal],
   ] as const;
