@@ -106,7 +106,10 @@ export async function saveSkill(input: unknown) {
 }
 
 export async function readJson<T>(name: string, fallback: T): Promise<T> {
-  try { return JSON.parse(await fs.readFile(safeJoin(DATA, name), "utf8")) as T; } catch { return fallback; }
+  try { return JSON.parse(await fs.readFile(safeJoin(DATA, name), "utf8")) as T; } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return fallback;
+    throw error;
+  }
 }
 
 export async function writeJson(name: string, value: unknown) {
