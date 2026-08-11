@@ -34,7 +34,7 @@ export function VideoLibrary({items}:{items:VideoProject[]}){
         </div>
         <div>
           <em className={`video-status ${project.status}`}>{statusLabels[project.status]}</em>
-          {project.outputFile&&<a href={`/api/admin/video-projects/${project.id}/output`} download>
+          {(project.outputFile||project.finalCut)&&<a href={`/api/admin/video-projects/${project.id}/output`} download>
             <Download size={13}/>下载 MP4
           </a>}
         </div>

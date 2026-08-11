@@ -41,10 +41,11 @@ import {
   requestStoryboardRegeneration,
   type VideoProjectRequest,
 } from "./video-operations";
+import { OpenCutHandoffPanel, type OpenCutBusyState } from "./OpenCutHandoffPanel";
 
 type ProjectListResponse = { items: VideoProject[] };
 type ProjectResponse = { item: VideoProject };
-type ProjectBusyState = "" | "save" | "storyboard" | "upload" | "render";
+type ProjectBusyState = "" | "save" | "storyboard" | "upload" | "render" | "export" | "editing" | "final-cut";
 
 const motionLabels = {
   "push-in": "缓慢推进",
@@ -165,6 +166,9 @@ type VideoProjectEditorViewProps = {
   onGenerateStoryboard: () => void;
   onCopyPrompts: () => void;
   onUpload: (kind: VideoAssetKind, file: File, sceneId?: string) => void;
+  onExportOpenCut?: () => void;
+  onMarkEditing?: () => void;
+  onUploadFinal?: (file: File) => void;
   onMoveScene: (sceneId: string, direction: SceneMoveDirection) => void;
   onRender: () => void;
 };
@@ -187,6 +191,9 @@ export function VideoProjectEditorView({
   onGenerateStoryboard,
   onCopyPrompts,
   onUpload,
+  onExportOpenCut = () => undefined,
+  onMarkEditing = () => undefined,
+  onUploadFinal = () => undefined,
   onMoveScene,
   onRender,
 }: VideoProjectEditorViewProps) {
@@ -430,7 +437,7 @@ export function VideoProjectEditorView({
           <b>{readiness.message}</b>
           <small>电影化运镜、字幕和转场将由 Remotion 在本机生成。</small>
           {project.error && <p role="alert">{project.error}</p>}
-          {project.outputFile ? (
+          {project.outputFile || project.finalCut ? (
             <div className="video-output">
               <video src={outputUrl} controls preload="metadata" aria-label="已渲染视频预览" />
               <a className="admin-primary" href={outputUrl} download>
@@ -447,6 +454,18 @@ export function VideoProjectEditorView({
           )}
         </div>
       </section>
+
+      <OpenCutHandoffPanel
+        project={project}
+        busy={(
+          busy === "export" ? "export" : busy === "editing" ? "editing" : busy === "final-cut" ? "upload" : ""
+        ) as OpenCutBusyState}
+        error={error}
+        notice={notice}
+        onExport={onExportOpenCut}
+        onMarkEditing={onMarkEditing}
+        onUploadFinal={onUploadFinal}
+      />
     </div>
   );
 }
@@ -592,6 +611,36 @@ export function VideoProjectEditor({ projectId }: { projectId: string }) {
           .catch(() => setError("复制失败，请检查浏览器剪贴板权限"));
       }}
       onUpload={uploadAsset}
+      onExportOpenCut={() => {
+        void runProjectAction(
+          "export",
+          () => jsonFetch<ProjectResponse>(`/api/admin/video-projects/${project.id}/opencut`, { method: "POST" }),
+          "OpenCut 项目包已生成，下载并解压后即可把素材导入 OpenCut",
+        );
+      }}
+      onMarkEditing={() => {
+        void runProjectAction(
+          "editing",
+          () => jsonFetch<ProjectResponse>(`/api/admin/video-projects/${project.id}/cut-status`, {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ status: "editing" }),
+          }),
+          "项目已标记为精剪中",
+        );
+      }}
+      onUploadFinal={(file) => {
+        const form = new FormData();
+        form.set("file", file);
+        void runProjectAction(
+          "final-cut",
+          () => jsonFetch<ProjectResponse>(`/api/admin/video-projects/${project.id}/final-cut`, {
+            method: "POST",
+            body: form,
+          }),
+          "最终成片已回收，可以进入发布排期",
+        );
+      }}
       onMoveScene={(sceneId, direction) => {
         revisionTracker.markEdited();
         setProject({ ...project, scenes: moveVideoScene(project.scenes, sceneId, direction) });

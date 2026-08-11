@@ -28,6 +28,8 @@ import { GET as getProject, PUT as updateProject } from "@/app/api/admin/video-p
 import { POST as uploadAsset } from "@/app/api/admin/video-projects/[id]/assets/route";
 import { GET as streamAsset } from "@/app/api/admin/video-projects/[id]/assets/[name]/route";
 import { POST as generateStoryboard } from "@/app/api/admin/video-projects/[id]/storyboard/route";
+import { PUT as updateCutStatus } from "@/app/api/admin/video-projects/[id]/cut-status/route";
+import { POST as uploadFinalCut } from "@/app/api/admin/video-projects/[id]/final-cut/route";
 
 const temporaryRoots: string[] = [];
 const now = "2026-07-30T08:00:00.000Z";
@@ -427,6 +429,61 @@ describe("private video asset API", () => {
       params: Promise.resolve({ id: project.id, name: "stale.jpg" }),
     });
     expect(stale.status).toBe(404);
+  });
+});
+
+describe("OpenCut handoff API", () => {
+  it("moves an exported project into editing only after a package exists", async () => {
+    const exported = {
+      ...makeProject(),
+      cutStatus: "exported" as const,
+      opencutPackage: {
+        fileName: `${makeProject().id}-opencut.zip`,
+        manifestPath: "manifest.json" as const,
+        createdAt: now,
+      },
+    };
+    mocks.store.get.mockResolvedValueOnce(exported);
+    const response = await updateCutStatus(new Request("http://localhost", {
+      method: "PUT",
+      body: JSON.stringify({ status: "editing" }),
+    }), { params: Promise.resolve({ id: exported.id }) });
+
+    expect(response.status).toBe(200);
+    expect(mocks.store.save).toHaveBeenCalledWith(expect.objectContaining({ cutStatus: "editing" }));
+  });
+
+  it("stores a signature-checked MP4 in the private final-output directory", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "mediflow-final-cut-"));
+    temporaryRoots.push(root);
+    const project = makeProject();
+    mocks.store.get.mockResolvedValueOnce(project);
+    mocks.store.privatePath.mockImplementation((id: string, ...segments: string[]) => path.join(root, id, ...segments));
+    const bytes = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32]);
+    const form = new FormData();
+    form.set("file", new File([bytes], "final.mp4", { type: "video/mp4" }));
+
+    const response = await uploadFinalCut(new Request("http://localhost", { method: "POST", body: form }), {
+      params: Promise.resolve({ id: project.id }),
+    });
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.item.cutStatus).toBe("finalized");
+    expect(payload.item.finalCut).toMatchObject({ contentType: "video/mp4", size: bytes.length });
+    await expect(fs.readFile(path.join(root, project.id, "final-output", payload.item.finalCut.fileName)))
+      .resolves.toEqual(Buffer.from(bytes));
+  });
+
+  it("rejects a MIME-spoofed final cut before saving project metadata", async () => {
+    const form = new FormData();
+    form.set("file", new File(["not an mp4"], "final.mp4", { type: "video/mp4" }));
+    const response = await uploadFinalCut(new Request("http://localhost", { method: "POST", body: form }), {
+      params: Promise.resolve({ id: makeProject().id }),
+    });
+
+    expect(response.status).toBe(415);
+    expect(mocks.store.save).not.toHaveBeenCalled();
   });
 });
 

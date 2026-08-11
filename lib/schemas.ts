@@ -77,6 +77,8 @@ export const videoProjectStatuses = [
   "archived",
 ] as const;
 
+export const videoCutStatuses = ["none", "exported", "editing", "finalized"] as const;
+
 export const videoMotionTypes = [
   "push-in",
   "pull-out",
@@ -115,6 +117,19 @@ export const videoSceneSchema = z.object({
   motion: z.enum(videoMotionTypes),
 });
 
+const opencutPackageSchema = z.object({
+  fileName: videoAssetFilenameSchema,
+  manifestPath: z.literal("manifest.json"),
+  createdAt: z.string().datetime(),
+});
+
+const finalCutSchema = z.object({
+  fileName: videoAssetFilenameSchema,
+  uploadedAt: z.string().datetime(),
+  size: z.number().int().positive(),
+  contentType: z.literal("video/mp4"),
+});
+
 export const videoProjectSchema = z.object({
   id: videoProjectIdSchema,
   articleSlug: slug,
@@ -125,6 +140,9 @@ export const videoProjectSchema = z.object({
   height: z.literal(1920),
   fps: z.literal(30),
   status: z.enum(videoProjectStatuses),
+  cutStatus: z.enum(videoCutStatuses).default("none"),
+  opencutPackage: opencutPackageSchema.optional(),
+  finalCut: finalCutSchema.optional(),
   styleDirection: z.string().min(1).max(1000),
   scenes: z.array(videoSceneSchema).min(6).max(10),
   narrationFile: videoAssetFilenameSchema.default(""),
@@ -164,5 +182,9 @@ export type Skill = z.infer<typeof skillSchema>;
 export type TrendAnalysisResult = z.infer<typeof trendAnalysisSchema>;
 export type VideoMotion = (typeof videoMotionTypes)[number];
 export type VideoProjectStatus = (typeof videoProjectStatuses)[number];
+export type VideoCutStatus = (typeof videoCutStatuses)[number];
 export type VideoScene = z.infer<typeof videoSceneSchema>;
-export type VideoProject = z.infer<typeof videoProjectSchema>;
+type ParsedVideoProject = z.infer<typeof videoProjectSchema>;
+export type VideoProject = Omit<ParsedVideoProject, "cutStatus"> & {
+  cutStatus?: VideoCutStatus;
+};

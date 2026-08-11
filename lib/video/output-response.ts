@@ -28,10 +28,12 @@ export async function serveVideoOutput(
   try {
     const id = videoProjectIdSchema.parse(unsafeId);
     const project = await store.get(id);
-    if (!project || !project.outputFile) {
+    const fileName = project?.finalCut?.fileName ?? project?.outputFile;
+    const directory = project?.finalCut?.fileName ? "final-output" : "output";
+    if (!project || !fileName) {
       return Response.json({ error: "尚无可下载的视频" }, { status: 404 });
     }
-    const outputPath = store.privatePath(id, "output", project.outputFile);
+    const outputPath = store.privatePath(id, directory, fileName);
     const stat = await fs.stat(outputPath);
     const headers = new Headers({
       "content-type": "video/mp4",

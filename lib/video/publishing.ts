@@ -45,7 +45,7 @@ export function scheduleRenderedVideoProject(
   if (project.status !== "rendered" && project.status !== "scheduled") {
     throw new Error("视频必须渲染完成后才能加入发布排期");
   }
-  if (!project.outputFile) throw new Error("视频输出不存在，请重新渲染");
+  if (!project.outputFile && !project.finalCut?.fileName) throw new Error("视频输出不存在，请重新渲染或回收 OpenCut 成片");
 
   const matching=calendar.filter(item=>item.videoProjectId===project.id);
   const remaining=calendar.filter(item=>item.videoProjectId!==project.id);

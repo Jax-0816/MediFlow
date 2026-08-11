@@ -10,6 +10,7 @@ import {
 export type VideoProjectStoreOptions = {
   dataRoot?: string;
   privateRoot?: string;
+  opencutRoot?: string;
 };
 
 function assertSafePathSegment(value: string) {
@@ -45,6 +46,7 @@ export function deriveVideoProjectReadiness(project: VideoProject) {
 export function createVideoProjectStore(options: VideoProjectStoreOptions = {}) {
   const dataRoot = options.dataRoot ?? path.join(process.cwd(), "data", "video-projects");
   const privateRoot = options.privateRoot ?? path.join(process.cwd(), ".mediflow", "video-projects");
+  const opencutRoot = options.opencutRoot ?? path.join(process.cwd(), ".mediflow", "opencut-projects");
 
   function metadataPath(id: string) {
     return path.join(dataRoot, `${videoProjectIdSchema.parse(id)}.json`);
@@ -86,11 +88,15 @@ export function createVideoProjectStore(options: VideoProjectStoreOptions = {}) 
   return {
     dataRoot,
     privateRoot,
+    opencutRoot,
     get,
     list,
     save,
     privatePath: (projectId: string, ...segments: string[]) => (
       resolvePrivateProjectPath(privateRoot, projectId, ...segments)
+    ),
+    opencutPath: (projectId: string, ...segments: string[]) => (
+      resolvePrivateProjectPath(opencutRoot, projectId, ...segments)
     ),
   };
 }
