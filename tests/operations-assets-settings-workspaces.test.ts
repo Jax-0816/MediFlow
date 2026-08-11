@@ -176,6 +176,17 @@ describe("settings workspace migration contracts",()=>{
     expect(workspace).toContain("AI_API_KEY");
     expect(workspace).toContain("跨设备清单");
   });
+
+  it("warns local users to push before switching computers and pull before starting elsewhere",()=>{
+    const workspace=read("components/admin/workspaces/settings/SettingsWorkspace.tsx");
+
+    expect(workspace).toContain("换电脑前");
+    expect(workspace).toContain("push");
+    expect(workspace).toContain("新电脑开始前");
+    expect(workspace).toContain("pull");
+    expect(workspace).not.toContain('exec("git",["push"');
+    expect(workspace).not.toContain('exec("git",["pull"');
+  });
 });
 
 describe("legacy monolith removal contract",()=>{
