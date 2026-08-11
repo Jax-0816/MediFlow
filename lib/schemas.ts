@@ -52,6 +52,21 @@ export const aiResultSchema = z.object({
   tags: z.array(z.string()).default([]), seoTitle: z.string().default(""), seoDescription: z.string().default(""),
 });
 
+const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "请选择有效的发布日期").refine((value) => {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}, "请选择有效的发布日期");
+
+export const calendarItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  date: calendarDate,
+  channel: z.string().min(1),
+  status: z.string().min(1),
+  mediaType: z.enum(["article", "video"]).optional(),
+  videoProjectId: z.string().min(1).optional(),
+}).passthrough();
+
 export const trendDirections = ["上涨", "平稳", "下降"] as const;
 export const trendStatuses = ["待分析", "已分析"] as const;
 export const topicStatuses = ["待审核", "已选择", "制作中", "已完成"] as const;
@@ -179,6 +194,7 @@ export const videoProjectSchema = z.object({
 
 export type Article = z.infer<typeof articleSchema>;
 export type Skill = z.infer<typeof skillSchema>;
+export type CalendarItem = z.infer<typeof calendarItemSchema>;
 export type TrendAnalysisResult = z.infer<typeof trendAnalysisSchema>;
 export type VideoMotion = (typeof videoMotionTypes)[number];
 export type VideoProjectStatus = (typeof videoProjectStatuses)[number];
