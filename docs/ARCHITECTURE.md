@@ -57,6 +57,7 @@ MediFlow 是本地优先的个人 AI 内容操作系统。它把内容工作拆�
 - 用户在 GPT 中手动生成图片；MediFlow 不调用生图 API。旁白文本可由模型辅助生成，但音频由用户上传，不接入自动 TTS。
 - 渲染器只接受素材完整的项目，使用 Remotion 组合确定性运镜、字幕、转场及可选音频。状态由服务端在 `ready → rendering → rendered` 或 `failed` 之间更新，客户端不能伪造。
 - OpenCut 交接状态由服务端维护：`none → exported → editing → finalized`。导出接口生成项目包，精剪状态接口只允许已导出项目进入 `editing`，最终 MP4 回收后进入 `finalized`；发布仍由人工排期和人工发布完成。
+- OpenCut 是本地渲染后的可选精剪分支，不是发布前置条件。输出接口优先返回 `finalCut`；项目没有回收成片时继续返回 Remotion 的 `outputFile`，因此用户可以跳过 OpenCut，直接使用 MediFlow 草稿进入人工排期。
 - `POST /api/admin/video-projects/<id>/schedule` 只接受已渲染项目、日期和允许的平台，创建或更新一条“待发布”日历任务，并由服务端将项目更新为 `scheduled`。进程内串行队列覆盖项目、日历读取和两次写入；日历失败时回滚项目，若回滚也失败则保留可重试的 `scheduled` 状态并返回明确恢复错误。它不接受客户端提交 `published`，最终发布仍由人工完成。
 - `npm run video:setup` 只把固定提交的 `video-shotcraft` 安装到 `.mediflow/tools/video-shotcraft/` 作为镜头参考；基础渲染使用 MediFlow 内置配方，不依赖上游仓库或其音频素材。
 - Remotion 4.x 当前允许个人、非营利组织和最多 3 名员工的营利组织免费使用；超过 3 名员工的营利组织需要 Company License。升级到 5.x 前必须重新核对条款；`video-shotcraft` 参考代码按 Apache-2.0 使用。
