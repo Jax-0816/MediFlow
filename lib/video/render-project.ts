@@ -56,12 +56,58 @@ export class VideoRenderError extends Error {
 type BrowserResolutionOptions = {
   configuredPath?: string;
   platform?: NodeJS.Platform;
+  arch?: string;
+  cwd?: string;
+  env?: Record<string, string | undefined>;
   exists?: (candidate: string) => boolean;
 };
 
+function joinBrowserPath(platform: NodeJS.Platform, ...parts: string[]) {
+  return platform === "win32" ? path.win32.join(...parts) : path.join(...parts);
+}
+
+export function browserExecutableCandidates(options: BrowserResolutionOptions = {}) {
+  const platform = options.platform ?? process.platform;
+  const arch = options.arch ?? process.arch;
+  const cwd = options.cwd ?? process.cwd();
+  const env = options.env ?? process.env;
+  const browserPlatform = platform === "darwin"
+    ? (arch === "arm64" ? "mac-arm64" : "mac-x64")
+    : platform === "win32"
+      ? "win64"
+      : "linux64";
+  const executableDirectory = `chrome-headless-shell-${browserPlatform}`;
+  const executableName = platform === "win32"
+    ? "chrome-headless-shell.exe"
+    : "chrome-headless-shell";
+  const candidates = [joinBrowserPath(
+    platform,
+    cwd,
+    "node_modules",
+    ".remotion",
+    "chrome-headless-shell",
+    browserPlatform,
+    executableDirectory,
+    executableName,
+  )];
+
+  if (platform === "win32") {
+    for (const base of [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA]) {
+      if (!base) continue;
+      candidates.push(
+        joinBrowserPath(platform, base, "Google", "Chrome", "Application", "chrome.exe"),
+        joinBrowserPath(platform, base, "Microsoft", "Edge", "Application", "msedge.exe"),
+      );
+    }
+  }
+
+  return [...new Set(candidates)];
+}
+
 export function resolveBrowserExecutable(options: BrowserResolutionOptions = {}) {
+  const env = options.env ?? process.env;
   const configuredPath = options.configuredPath
-    ?? process.env.MEDIFLOW_BROWSER_EXECUTABLE?.trim();
+    ?? env.MEDIFLOW_BROWSER_EXECUTABLE?.trim();
   const exists = options.exists ?? existsSync;
   if (configuredPath) {
     if (!exists(configuredPath)) {
@@ -72,23 +118,7 @@ export function resolveBrowserExecutable(options: BrowserResolutionOptions = {})
     return configuredPath;
   }
 
-  const platform = options.platform ?? process.platform;
-  const browserPlatform = platform === "darwin"
-    ? (process.arch === "arm64" ? "mac-arm64" : "mac-x64")
-    : "linux64";
-  const localHeadlessShell = path.join(
-    process.cwd(),
-    "node_modules",
-    ".remotion",
-    "chrome-headless-shell",
-    browserPlatform,
-    `chrome-headless-shell-${browserPlatform}`,
-    "chrome-headless-shell",
-  );
-  const candidates = platform === "darwin" || platform === "linux"
-    ? [localHeadlessShell]
-    : [];
-  return candidates.find(exists) ?? null;
+  return browserExecutableCandidates(options).find(exists) ?? null;
 }
 
 export function createVideoRenderManifest(input: unknown): VideoRenderManifest {

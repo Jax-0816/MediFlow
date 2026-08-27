@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VideoProject } from "@/lib/schemas";
 import { createVideoProjectStore } from "@/lib/video/project-store";
 import {
+  browserExecutableCandidates,
   createVideoRenderManifest,
   renderVideoProject,
   resolveBrowserExecutable,
@@ -141,6 +142,38 @@ describe("Remotion render manifest", () => {
       platform: "darwin",
       exists: (candidate) => candidate.includes("Google Chrome.app"),
     })).toBeNull();
+  });
+
+  it("builds Windows Remotion, Chrome, and Edge candidates from injected directories", () => {
+    expect(browserExecutableCandidates({
+      platform: "win32",
+      arch: "x64",
+      cwd: "C:\\MediFlow",
+      env: {
+        PROGRAMFILES: "C:\\Program Files",
+        "PROGRAMFILES(X86)": "C:\\Program Files (x86)",
+        LOCALAPPDATA: "C:\\Users\\mac\\AppData\\Local",
+      },
+    })).toEqual([
+      "C:\\MediFlow\\node_modules\\.remotion\\chrome-headless-shell\\win64\\chrome-headless-shell-win64\\chrome-headless-shell.exe",
+      "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+      "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "C:\\Users\\mac\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
+      "C:\\Users\\mac\\AppData\\Local\\Microsoft\\Edge\\Application\\msedge.exe",
+    ]);
+  });
+
+  it("returns the first installed Windows candidate after the configured path", () => {
+    const installed = "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe";
+    expect(resolveBrowserExecutable({
+      platform: "win32",
+      arch: "x64",
+      cwd: "C:\\MediFlow",
+      env: { PROGRAMFILES: "C:\\Program Files" },
+      exists: (candidate) => candidate === installed,
+    })).toBe(installed);
   });
 });
 

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach,describe,expect,it,vi } from "vitest";
 
-vi.mock("server-only",()=>({}),{virtual:true});
+vi.mock("server-only",()=>({}));
 
 const originalCwd=process.cwd();
 const roots:string[]=[];

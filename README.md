@@ -28,6 +28,45 @@ MediFlow 是一个本地优先的个人 AI 内容操作系统：把趋势信号�
 
 要求 Node.js 22.13 或更高版本。
 
+### Windows 10（1920×1080）一键启动
+
+推荐使用 Windows 10、Edge 或 Chrome，并将显示缩放设为 100% 或 125%。这两档分别按约 1920×1080 和 1536×864 的浏览器 CSS 视口适配；MediFlow 仍是本机 Next.js Web 应用，不需要 Electron。
+
+1. 安装 Node.js 22.13.0 或更高版本，并通过 GitHub Desktop 或 Git 将私有仓库克隆到本机。
+2. 双击仓库根目录的 `Start-MediFlow.cmd`。首次启动会在缺少依赖时执行 `npm install`。
+3. 若尚无 `.env.local`，启动器会从 `.env.example` 安全复制一份并停止。填写 `ADMIN_PASSWORD`、至少 32 位的 `SESSION_SECRET` 和可选 AI 配置后，再次双击启动。
+4. 启动器等待 `http://localhost:3000/admin` 就绪后才打开默认浏览器。不要关闭启动窗口；关闭窗口会停止本地服务。
+
+也可以从 PowerShell 或 Windows Terminal 启动：
+
+```powershell
+npm run windows:start
+```
+
+启动器不会覆盖已有 `.env.local`，不会自动执行 Git pull/push，也不会安装 Node.js、浏览器或 GitHub Desktop。失败时窗口会保留中文错误；重点检查 Node 版本、网络、依赖安装日志和 3000 端口是否已占用。
+
+视频渲染会依次查找 Remotion headless shell、Chrome 和 Edge。自动查找失败时，在 `.env.local` 中填写一个实际存在的绝对路径，例如：
+
+```dotenv
+MEDIFLOW_BROWSER_EXECUTABLE=C:\Program Files\Google\Chrome\Application\chrome.exe
+```
+
+常见位置还包括：
+
+- `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+- `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`
+- `%LOCALAPPDATA%\Microsoft\Edge\Application\msedge.exe`
+
+Windows 实机首次迁移后请做一次烟雾检查：
+
+1. 在 100% 和 125% 显示缩放下分别双击启动，确认 Edge/Chrome 自动打开且页面没有整页横向滚动。
+2. 登录后台，依次进入趋势情报、内容生产、发布运营、资产管理和设置，确认侧栏、粘性页头、标题按钮与密集表格可用。
+3. 保存一篇测试草稿并上传一个允许类型的测试文件，确认本地写入和路径显示正常。
+4. 在设置页点击 GitHub Desktop 入口，确认当前 GitHub 仓库能打开。
+5. 为一个素材完整的视频项目执行一次 Remotion 渲染，确认 MP4 可下载；若失败，检查 `MEDIFLOW_BROWSER_EXECUTABLE`。
+
+### macOS / Linux 手动启动
+
 ```bash
 npm install
 cp .env.example .env.local
@@ -51,7 +90,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 `.env.local` 已被 Git 忽略，不会随代码提交。没有配置 `AI_API_KEY` 时，其余工作台功能仍可使用，AI 创作和趋势分析会给出明确提示。
 
-视频渲染会自动查找本机 Chrome。使用其他 Chromium 可在 `.env.local` 配置绝对路径：
+视频渲染会自动查找本机 Chromium。使用其他 Chromium 可在 `.env.local` 配置绝对路径：
 
 ```dotenv
 MEDIFLOW_BROWSER_EXECUTABLE=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome

@@ -1,0 +1,47 @@
+name: Windows
+
+on:
+  push:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "scripts/**"
+      - "tests/**"
+      - "video/**"
+      - "Start-MediFlow.cmd"
+      - ".env.example"
+      - "README.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "scripts/**"
+      - "tests/**"
+      - "video/**"
+      - "Start-MediFlow.cmd"
+      - ".env.example"
+      - "README.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows.yml"
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit --incremental false
+      - run: npm run test:unit
+      - run: npm run build
