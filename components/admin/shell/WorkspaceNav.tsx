@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Clapperboard, FilePlus2, LayoutDashboard, Scissors } from "lucide-react";
+import { Clapperboard, FilePlus2, LayoutDashboard, Scissors, Newspaper } from "lucide-react";
 import { ADMIN_WORKSPACES,type WorkspaceId } from "@/lib/admin/workspace-registry";
 
 type NavItem={href:string;label:string;icon:React.ElementType};
 
 const workspaceNavigation:Record<WorkspaceId,readonly NavItem[]>={
-  intelligence:[{href:"/admin/intelligence",label:"情报中心",icon:LayoutDashboard}],
+  intelligence:[{href:"/admin/intelligence",label:"情报中心",icon:LayoutDashboard},{href:"/admin/intelligence/daily-topics",label:"每日选题",icon:Newspaper}],
   production:[
     {href:"/admin/production",label:"内容生产",icon:LayoutDashboard},
     {href:"/admin/production/create",label:"新建内容",icon:FilePlus2},

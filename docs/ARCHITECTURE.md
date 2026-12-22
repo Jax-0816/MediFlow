@@ -111,3 +111,16 @@ public/downloads/                # 生成的 Skill ZIP
 ## 视频恢复与迁移
 
 Git 可恢复 `data/video-projects/` 中的分镜、提示词和状态，但不会恢复 `.mediflow/` 中的二进制。换电脑时应单独复制 `.mediflow/video-projects/`，或在目标电脑按原分镜重新上传图片与音频；镜头参考库可通过 `npm run video:setup` 重建。渲染失败不会删除原素材，先检查素材引用和 `MEDIFLOW_BROWSER_EXECUTABLE`，再在同一项目重试。
+# 每日选题的独立边界
+
+`/admin/intelligence/daily-topics` 属于趋势情报工作区，使用共享后台壳与认证。它通过 `lib/daily-topics/source.ts` 从固定拾知 HTTPS 地址读取版本 1 JSON，限制超时、响应体大小、版本、重复 ID 和来源链接；不解析 HTML，不扩展现有趋势采集引擎。
+
+`lib/daily-topics/store.ts` 将当期缓存写入 `.mediflow/daily-topics/latest.json`，用户条目与交接快照写入同目录 `library.json`。两个文件均在 Git 忽略的私有目录中，公开站不引用。写入经过 schema 校验、文件锁、版本检查及原子替换；坏文件不会被当成空库覆盖。每日更新只替换当期，失败保留上一期；取消收藏保留已编辑稿件，用户资料快照不随上游变化。
+
+认证接口 `/api/admin/daily-topics` 提供 GET 当期、POST `refresh`、POST `open`、GET/PUT `library`、POST `handoffs` 和 GET `handoffs/:id`。打开详情时校验当期及条目快照，再固定服务端参考资料；后续刷新不改变正在编辑的资料。保存只更新指定条目且须携带 `expectedRevision`；版本冲突返回 409，前端保留未保存输入。收藏操作只更新收藏字段，不覆盖未保存草稿。该模块不读写已有 `topics.json`，也不伪造趋势 ID 或 AI 分数。
+
+「用此选题创作」先完成稿件保存，再为同一条目版本幂等创建固定交接快照，导航到 `/admin/production/create?handoffId=...`。创作室从认证接口重读资料，保留原 `topicId` 路径兼容；来源上下文用于角度、大纲和正文，平台改写仍以已确认正文为准。每日选题使用 `general-knowledge` 领域提示，普通入口默认 `ai-commerce`。用户可移除参考资料并重置下游生成内容。
+
+运行边界仍为本地 Node 工作台，生产默认关闭后台。口播稿保存与正式文章草稿保存是两个独立动作，AI 生成结果不自动发布。上游需完成 `dist/issue.json` 发布后才能首次取得实时数据；刷新失败有明确状态与重试入口。
+
+写锁使用 `proper-lockfile` 的心跳与失效恢复，崩溃遗留锁过期后可以重试。损坏的当期缓存可重建；损坏或 `null` 的私人库会明确报错，不会初始化为空库覆盖。库与缓存独立读取，已交接条目可在「草稿与创作」继续找到。

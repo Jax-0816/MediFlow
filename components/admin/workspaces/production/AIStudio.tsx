@@ -7,6 +7,8 @@ import { LoadingState } from "@/components/admin/shared/AsyncState";
 import { PageTitle } from "@/components/admin/shared/PageTitle";
 import { jsonFetch } from "@/lib/admin/api-client";
 import { resolveProductionTopic } from "@/lib/admin/handoff";
+import { creationSource } from "@/lib/daily-topics/creation";
+import type { DailyHandoff } from "@/lib/daily-topics/schema";
 import type { RecommendedTopic } from "@/lib/admin/trend-types";
 import {
   getWorkflowMaxStep,
@@ -51,13 +53,28 @@ const blankArticle=():Article=>({
 export function ProductionCreateWorkflow(){
   const searchParams=useSearchParams();
   const topicId=searchParams.get("topicId");
+  const handoffId=searchParams.get("handoffId");
+  const [sourceContext,setSourceContext]=useState<DailyHandoff|null>(null);
   const [initialTopic,setInitialTopic]=useState("");
   const [warning,setWarning]=useState("");
-  const [resolving,setResolving]=useState(Boolean(topicId));
+  const [resolving,setResolving]=useState(Boolean(topicId||handoffId));
 
   useEffect(()=>{
     let active=true;
     async function resolveTopic(){
+      setSourceContext(null);
+      if(handoffId){
+        setResolving(true);
+        try{
+          const {handoff}=await jsonFetch<{handoff:DailyHandoff}>(`/api/admin/daily-topics/handoffs/${encodeURIComponent(handoffId)}`);
+          if(!active)return;
+          setSourceContext(handoff);setInitialTopic(handoff.item.title);setWarning("");
+        }catch(cause){
+          if(!active)return;
+          setInitialTopic("");setWarning(cause instanceof Error?cause.message:"选题资料加载失败");
+        }finally{if(active)setResolving(false);}
+        return;
+      }
       if(!topicId){
         setInitialTopic("");
         setWarning("");
@@ -86,7 +103,7 @@ export function ProductionCreateWorkflow(){
     }
     void resolveTopic();
     return()=>{active=false};
-  },[topicId]);
+  },[topicId,handoffId]);
 
   if(resolving)return <LoadingState label="正在读取推荐选题"/>;
 
@@ -95,11 +112,12 @@ export function ProductionCreateWorkflow(){
       <span>{warning}</span>
       <button type="button" onClick={()=>setWarning("")}>关闭</button>
     </div>}
-    <AIStudio key={topicId||"blank"} initialTopic={initialTopic} onSaved={()=>{}}/>
+    <AIStudio key={handoffId||topicId||"blank"} initialSourceContext={handoffId?sourceContext:null} initialTopic={handoffId||topicId?initialTopic:""} onSaved={()=>{}}/>
   </>;
 }
 
-export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(article:Article)=>void}){
+export function AIStudio({initialTopic,initialSourceContext=null,onSaved}:{initialTopic?:string;initialSourceContext?:DailyHandoff|null;onSaved:(article:Article)=>void}){
+  const [sourceContext,setSourceContext]=useState(initialSourceContext);
   const [step,setStep]=useState(0);
   const [topic,setTopic]=useState(initialTopic||"");
   const [angles,setAngles]=useState<string[]>([]);
@@ -180,7 +198,8 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
         headers:{"content-type":"application/json"},
         body:JSON.stringify({
           task,
-          source,
+          source:creationSource(task,source,sourceContext),
+          editorialDomain:sourceContext?"general-knowledge":"ai-commerce",
           platform:platformValue,
           instructions:"事实准确、具体、避免夸张表达；不要虚构数据；输出可继续人工编辑的中文内容。",
         }),
@@ -300,11 +319,12 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
           article:{
             ...blankArticle(),
             title,
+            category:sourceContext?.item.category||"AI 电商",
             slug:identity.slug,
             summary,
             tags:meta?.tags?.filter(Boolean).slice(0,12).length
               ?meta.tags.filter(Boolean).slice(0,12)
-              :["AI 电商","内容创作"],
+              :[sourceContext?.item.category||"AI 电商","内容创作"],
             seoTitle:(meta?.seoTitle||title).slice(0,70),
             seoDescription:(meta?.seoDescription||summary).slice(0,180),
             body,
@@ -504,6 +524,19 @@ export function AIStudio({initialTopic,onSaved}:{initialTopic?:string;onSaved:(a
       title="AI 创作室"
       copy="从选题、结构、正文到平台稿，按步骤把 AI 输出变成可审核的内容草稿。"
     />
+    {sourceContext&&<section className="admin-card" style={{marginBottom:20}} aria-label="当前参考资料">
+      <div className="card-heading"><h2>来自每日选题 · {sourceContext.item.category}</h2>
+        <button type="button" disabled={!!loading} onClick={()=>{
+          if(window.confirm("移除参考资料会清空当前角度、提纲和生成内容，是否继续？")){clearAfterAngles();setAngles([]);setSourceContext(null);setStep(0);}
+        }}>移除参考资料</button>
+      </div>
+      <p>{sourceContext.item.title} · <a href={sourceContext.item.url} target="_blank" rel="noopener noreferrer">{sourceContext.item.source} · 查看原文</a></p>
+      <details><summary>查看带入的资料与口播稿</summary>
+        <p>{sourceContext.item.fact}</p><p>推荐理由：{sourceContext.item.why}</p><p>拍摄思路：{sourceContext.item.angle}</p>
+        <p style={{whiteSpace:"pre-wrap"}}>{sourceContext.scriptDraft??"尚未编辑口播稿"}</p>
+      </details>
+      <p className="stage-tip">这些资料将用于角度、大纲与正文生成。修改题目不会自动更换参考资料；如换了主题，请先移除。</p>
+    </section>}
     <section className="studio-brief" aria-label="创作室状态">
       {studioStats.map(([label,value])=><div key={label}><span>{label}</span><b>{value}</b></div>)}
       <div className="studio-meter">

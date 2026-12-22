@@ -41,6 +41,7 @@ export const skillSchema = z.object({
 });
 
 export const aiRequestSchema = z.object({
+  editorialDomain: z.enum(["ai-commerce", "general-knowledge"]).default("ai-commerce"),
   task: z.enum(["ideas", "outline", "article", "metadata", "rewrite", "cover"]),
   source: z.string().min(2).max(30000),
   platform: z.enum(["wechat", "xiaohongshu", "zhihu"]).optional(),
