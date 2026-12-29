@@ -25,7 +25,7 @@ describe("publishing workspace migration contracts",()=>{
     expect(route).not.toContain("发布工作区正在迁移");
   });
 
-  it("loads only calendar and articles on initial mount",()=>{
+  it("loads only calendar and articles before the independent video queue",()=>{
     const workspace=read("components/admin/workspaces/publishing/PublishingHome.tsx");
     const initialLoad=workspace.match(/async function loadWorkspace\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
     const endpoints=[...initialLoad.matchAll(/jsonFetch<[^>]+>\("([^"]+)"/g)].map(match=>match[1]);
@@ -82,7 +82,7 @@ describe("asset workspace migration contracts",()=>{
     expect(route).not.toContain("资产工作区正在迁移");
   });
 
-  it("loads only articles, skills, and calendar on initial mount",()=>{
+  it("loads only articles, skills, and calendar before the videos tab is opened",()=>{
     const workspace=read("components/admin/workspaces/assets/AssetHome.tsx");
     const initialLoad=workspace.match(/async function loadWorkspace\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
     const endpoints=[...initialLoad.matchAll(/jsonFetch<[^>]+>\("([^"]+)"/g)].map(match=>match[1]);
@@ -175,6 +175,17 @@ describe("settings workspace migration contracts",()=>{
     expect(workspace).toContain("SESSION_SECRET");
     expect(workspace).toContain("AI_API_KEY");
     expect(workspace).toContain("跨设备清单");
+  });
+
+  it("warns local users to push before switching computers and pull before starting elsewhere",()=>{
+    const workspace=read("components/admin/workspaces/settings/SettingsWorkspace.tsx");
+
+    expect(workspace).toContain("换电脑前");
+    expect(workspace).toContain("push");
+    expect(workspace).toContain("新电脑开始前");
+    expect(workspace).toContain("pull");
+    expect(workspace).not.toContain('exec("git",["push"');
+    expect(workspace).not.toContain('exec("git",["pull"');
   });
 });
 
@@ -300,12 +311,14 @@ describe("operations summary helpers",()=>{
         title:"Renamed",
         date:"2026-07-30",
         status:"待发布",
+        mediaType:"article",
       },
       {
         ...input[1],
         title:"Renamed",
         date:"2026-07-30",
         status:"待发布",
+        mediaType:"article",
       },
     ]);
     expect(input).toEqual(snapshot);
@@ -336,10 +349,45 @@ describe("operations summary helpers",()=>{
         date:"2026-07-31",
         channel:"小红书",
         status:"草稿",
+        mediaType:"article",
       },
     ]);
     expect(next[0]).not.toBe(input[0]);
     expect(next[1]).not.toBe(input[1]);
+  });
+
+  it("never rewrites a video task that shares an article title and channel",()=>{
+    const videoTask:CalendarItem={
+      id:"video-task",
+      title:"Article older-draft",
+      date:"2026-08-01",
+      channel:"小红书",
+      status:"待发布",
+      mediaType:"video",
+      videoProjectId:"source-video",
+    };
+
+    const next=reconcileArticleCalendar({
+      items:[videoTask],
+      article:{title:"Article older-draft"},
+      linkedTitle:"Article older-draft",
+      platforms:["xiaohongshu"],
+      date:"2026-08-02",
+      status:"草稿",
+      createId:()=>"article-task",
+    });
+
+    expect(next).toEqual([
+      videoTask,
+      {
+        id:"article-task",
+        title:"Article older-draft",
+        date:"2026-08-02",
+        channel:"小红书",
+        status:"草稿",
+        mediaType:"article",
+      },
+    ]);
   });
 });
 

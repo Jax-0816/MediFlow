@@ -41,15 +41,15 @@ describe("production workspace loading contracts",()=>{
     ]);
   });
 
-  it("reads topicId from the URL and fetches topics only when it is present",()=>{
+  it("resolves topicId on the authenticated creation API",()=>{
     const studio=read("components/admin/workspaces/production/AIStudio.tsx");
 
     expect(studio).toContain("useSearchParams()");
     expect(studio).toContain('searchParams.get("topicId")');
-    expect(studio).toContain("if(!topicId)");
-    expect(studio).toContain('jsonFetch<unknown>("/api/admin/topics")');
-    expect(studio).toContain("resolveProductionTopic(topicId");
-    expect(`${studio}\n${read("lib/admin/handoff.ts")}`).toContain("选题可能已被删除");
+    const route=read("app/api/admin/creations/[[...segments]]/route.ts");
+    expect(studio).toContain('"/api/admin/creations"');
+    expect(route).toContain('readJson<RecommendedTopic[]>("topics.json",[])');
+    expect(route).toContain("选题可能已被删除");
   });
 });
 
@@ -104,19 +104,19 @@ describe("AI studio migration contracts",()=>{
     expect(studio).toContain("metadataStale");
     expect(studio).toContain("setPlatformReviewed(true)");
     expect(studio).toContain("正文已核对");
-    expect(studio).toContain('jsonFetch("/api/admin/articles"');
+    expect(studio).toContain("/api/admin/creations/${initialCreation.id}/article");
     expect(studio).toContain("navigator.clipboard.writeText(coverPrompt)");
   });
 
   it("updates a saved AI draft with stable identity instead of creating a duplicate",()=>{
     const studio=read("components/admin/workspaces/production/AIStudio.tsx");
 
-    expect(studio).toContain("resolveDraftIdentity");
-    expect(studio).toContain("originalSlug:identity.originalSlug");
+    expect(studio).toContain("expectedRevision:session.revision,requestId,saveAsNew");
+    expect(studio).toContain("saveRequest.current");
     expect(studio).toContain("setSavedDraftIdentity");
   });
 
-  it("starts a fresh draft identity when topic or selected-angle lineage resets",()=>{
+  it("preserves draft identity on topic or angle changes until explicit new draft",()=>{
     const studio=read("components/admin/workspaces/production/AIStudio.tsx");
     const clearAfterAngles=studio.match(/function clearAfterAngles\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";
     const clearAfterAngle=studio.match(/function clearAfterAngle\(\)\{([\s\S]*?)\n  \}/)?.[1]??"";

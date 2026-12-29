@@ -1,4 +1,5 @@
-import { aiResultSchema } from "@/lib/schemas";
+import { aiResultSchema, videoSceneSchema } from "@/lib/schemas";
+import { selectShotRecipe } from "@/lib/video/shotcraft";
 
 function removeCodeFence(value: string) {
   return value
@@ -66,4 +67,70 @@ export function parseAiResponse(raw: string) {
     seoTitle: asText(record.seoTitle ?? record.seo_title),
     seoDescription: asText(record.seoDescription ?? record.seo_description),
   });
+}
+
+type StoryboardSceneInput = {
+  caption?: unknown;
+  narration?: unknown;
+  imagePrompt?: unknown;
+  image_prompt?: unknown;
+  durationSeconds?: unknown;
+  duration_seconds?: unknown;
+};
+
+export function parseVideoStoryboardResponse(raw: string) {
+  if (!raw.trim()) throw new Error("AI 返回了空分镜，请重试");
+
+  let value: unknown;
+  try {
+    value = unwrap(JSON.parse(removeCodeFence(raw)));
+  } catch {
+    throw new Error("AI 没有返回有效的分镜 JSON，请重试");
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("AI 返回的分镜结构不完整，请重试");
+  }
+
+  const record = value as Record<string, unknown>;
+  if (!Array.isArray(record.scenes) || record.scenes.length < 6 || record.scenes.length > 10) {
+    throw new Error("AI 分镜必须包含 6 到 10 幕，请重试或手动编辑");
+  }
+
+  const sourceScenes = record.scenes as StoryboardSceneInput[];
+  const rawFrames = sourceScenes.map((scene) => {
+    const seconds = Number(scene.durationSeconds ?? scene.duration_seconds ?? 5);
+    return Math.round((Number.isFinite(seconds) ? Math.min(12, Math.max(3, seconds)) : 5) * 30);
+  });
+  const rawTotal = rawFrames.reduce((sum, frames) => sum + frames, 0);
+  const targetTotal = Math.min(1800, Math.max(900, rawTotal));
+  let allocated = 0;
+
+  const scenes = sourceScenes.map((source, index) => {
+    const caption = asText(source.caption).trim();
+    const narration = asText(source.narration).trim();
+    const imagePrompt = asText(source.imagePrompt ?? source.image_prompt).trim();
+    const remaining = targetTotal - allocated;
+    const durationFrames = index === sourceScenes.length - 1
+      ? remaining
+      : Math.max(1, Math.round(rawFrames[index] / rawTotal * targetTotal));
+    allocated += durationFrames;
+    const shot = selectShotRecipe({ caption, narration }, index);
+    return videoSceneSchema.parse({
+      id: `scene-${index + 1}`,
+      order: index + 1,
+      caption,
+      narration,
+      imagePrompt,
+      imageFile: "",
+      durationFrames,
+      shotRecipe: shot.recipe,
+      motion: shot.motion,
+    });
+  });
+
+  return {
+    title: asText(record.title).trim(),
+    styleDirection: asText(record.styleDirection ?? record.style_direction).trim(),
+    scenes,
+  };
 }

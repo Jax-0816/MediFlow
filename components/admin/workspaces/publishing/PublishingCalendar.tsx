@@ -47,7 +47,7 @@ export function PublishingCalendar({
     },
   }));
   const sorted=[...items].sort((left,right)=>left.date.localeCompare(right.date));
-  const channels=["公众号","小红书","知乎"];
+  const channels=["公众号","小红书","知乎","视频号","抖音"];
   const upcoming=sorted.filter(item=>item.status!=="已发布");
   const nextItem=upcoming[0];
   const channelCounts=channels.map(channel=>({
@@ -138,7 +138,7 @@ export function PublishingCalendar({
         <input type="date" value={item.date} onChange={event=>update(item.id,{date:event.target.value})}/>
         <input value={item.title} onChange={event=>update(item.id,{title:event.target.value},false)} onBlur={()=>save(items)} placeholder="输入发布主题"/>
         <select value={item.channel} onChange={event=>update(item.id,{channel:event.target.value})}>
-          <option>公众号</option><option>小红书</option><option>知乎</option>
+          <option>公众号</option><option>小红书</option><option>知乎</option><option>视频号</option><option>抖音</option>
         </select>
         <select value={item.status} onChange={event=>update(item.id,{status:event.target.value})}>
           <option>草稿</option><option>待发布</option><option>已发布</option>
@@ -148,7 +148,7 @@ export function PublishingCalendar({
       {!items.length&&<div className="calendar-empty">
         <CalendarDays/>
         <b>还没有发布任务</b>
-        <span>添加第一条任务，开始规划公众号、小红书和知乎的发布节奏。</span>
+        <span>添加第一条任务，开始规划图文与视频平台的发布节奏。</span>
         <button onClick={addTask}><Plus size={16}/>添加任务</button>
       </div>}
     </section>

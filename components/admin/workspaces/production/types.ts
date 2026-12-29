@@ -4,6 +4,8 @@ export type CalendarItem={
   date:string;
   channel:string;
   status:string;
+  mediaType?:"article"|"video";
+  videoProjectId?:string;
 };
 
 export type PlatformKey="wechat"|"xiaohongshu"|"zhihu";

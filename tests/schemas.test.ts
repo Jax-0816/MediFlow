@@ -42,10 +42,10 @@ describe("AI creation workflow",()=>{
       originalSlug:"ai-commerce-9ix",
     });
   });
-  it("clears a saved draft identity when topic or angle lineage changes",()=>{
+  it("preserves a saved draft identity when topic or angle changes",()=>{
     const identity={slug:"ai-commerce-9ix",createdAt:date};
-    expect(reconcileDraftIdentityForLineage(identity,"topic")).toBeNull();
-    expect(reconcileDraftIdentityForLineage(identity,"angle")).toBeNull();
+    expect(reconcileDraftIdentityForLineage(identity,"topic")).toBe(identity);
+    expect(reconcileDraftIdentityForLineage(identity,"angle")).toBe(identity);
   });
   it("preserves a saved draft identity for downstream edits in the same lineage",()=>{
     const identity={slug:"ai-commerce-9ix",createdAt:date};

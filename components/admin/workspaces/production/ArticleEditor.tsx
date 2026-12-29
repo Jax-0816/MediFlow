@@ -13,11 +13,13 @@ import { contentStatusLabels,type Article } from "@/lib/schemas";
 import { platformLabels,type CalendarItem,type PlatformKey } from "./types";
 
 function createArticleSaveQueue(originalSlug:string){
+  const operations=new WeakMap<Article,string>();
   return createVersionedSaveQueue<Article,Article>(async(current,previous)=>{
+    const requestId=operations.get(current)??crypto.randomUUID();operations.set(current,requestId);
     const data=await jsonFetch<{item:Article}>("/api/admin/articles",{
       method:"POST",
       headers:{"content-type":"application/json"},
-      body:JSON.stringify({article:current,originalSlug:previous?.slug||originalSlug||undefined}),
+      body:JSON.stringify({article:current,requestId,originalSlug:previous?.slug||originalSlug||undefined,expectedRevision:previous?.revision||current.revision}),
     });
     return data.item;
   });
@@ -39,6 +41,8 @@ export function ArticleEditor({
   const [form,setForm]=useState(article);
   const [saving,setSaving]=useState(false);
   const [savedAt,setSavedAt]=useState("");
+  const [saveError,setSaveError]=useState("");
+  const savedVersion=useRef(0);
   const [calendarSync,setCalendarSync]=useState("");
   const [calendarSyncError,setCalendarSyncError]=useState("");
   const original=useRef(article.slug);
@@ -48,7 +52,9 @@ export function ArticleEditor({
   const formVersion=useRef(0);
   const activeSaveRequests=useRef(0);
   const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  const [saveQueue]=useState(()=>createArticleSaveQueue(article.slug));
+  const saveAsNewRequest=useRef<{requestId:string;article:Article;version:number;originalSlug?:string;expectedRevision?:string}|null>(null);
+  const saveAsNewRunning=useRef(false);
+  const saveQueue=useRef(createArticleSaveQueue(article.slug));
   const update=(key:keyof Article,value:unknown)=>{
     formVersion.current+=1;
     setForm(current=>{
@@ -69,19 +75,25 @@ export function ArticleEditor({
   }
 
   async function save(close=true,silent=false):Promise<Article|null>{
+    if(saveAsNewRequest.current)return saveAsNew(close);
     clearSaveTimer();
     activeSaveRequests.current+=1;
     setSaving(true);
+    setSaveError("");
     try{
-      const result=await saveQueue.flush(()=>({
-        version:formVersion.current,
-        value:formRef.current,
-      }));
+      let savingVersion=formVersion.current;
+      let result;
+      do{
+        result=await saveQueue.current.flush(()=>{savingVersion=formVersion.current;return {version:savingVersion,value:formRef.current};});
+      }while(result.ok&&savingVersion!==formVersion.current);
       if(!result.ok){
-        if(!silent)alert(result.error instanceof Error?result.error.message:"保存失败");
+        setSaveError(result.error instanceof Error?result.error.message:"保存失败，输入已保留");
+        void silent;
         return null;
       }
       original.current=result.value.slug;
+      savedVersion.current=savingVersion;
+      formRef.current={...formRef.current,revision:result.value.revision,articleId:result.value.articleId};
       setSavedAt(new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
       onSaved(result.value,close);
       return result.value;
@@ -158,6 +170,7 @@ export function ArticleEditor({
       initialized.current=true;
       return;
     }
+    if(saveAsNewRequest.current||formVersion.current===savedVersion.current)return;
     if(!original.current||form.title.length<2||form.summary.length<10||!form.slug||!form.body)return;
     if(resolveEditorExit(original.current,form)!=="flush")return;
     saveTimer.current=setTimeout(()=>save(false,true),1500);
@@ -165,11 +178,52 @@ export function ArticleEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[form]);
 
+  useEffect(()=>{
+    const dirty=()=>formVersion.current>savedVersion.current||activeSaveRequests.current>0;
+    const unload=(event:BeforeUnloadEvent)=>{if(dirty()){event.preventDefault();event.returnValue="";}};
+    const click=(event:MouseEvent)=>{if((event.target as Element).closest?.("a[href]")&&dirty()&&!window.confirm("文章尚未保存完成，确定离开吗？")){event.preventDefault();event.stopPropagation();}};
+    window.addEventListener("beforeunload",unload);document.addEventListener("click",click,true);
+    return()=>{window.removeEventListener("beforeunload",unload);document.removeEventListener("click",click,true);};
+  },[]);
+
+  async function saveAsNew(close=true):Promise<Article|null>{
+    if(saveAsNewRunning.current||activeSaveRequests.current)return null;
+    clearSaveTimer();saveAsNewRunning.current=true;activeSaveRequests.current+=1;setSaving(true);setSaveError("");
+    if(!saveAsNewRequest.current){
+      const {articleId:oldId,creationId:oldCreation,saveOperation:oldOperation,revision:oldRevision,...copy}=formRef.current;
+      void oldId;void oldCreation;void oldOperation;void oldRevision;
+      saveAsNewRequest.current={requestId:crypto.randomUUID(),version:formVersion.current,article:{...copy,slug:`article-${crypto.randomUUID()}`,status:"draft",publishedAt:"",createdAt:new Date().toISOString()}};
+    }
+    try{
+      while(saveAsNewRequest.current){
+        // Keep each payload immutable until its response arrives, including lost-response retries.
+        const operation:NonNullable<typeof saveAsNewRequest.current>=saveAsNewRequest.current;
+        const {item}=await jsonFetch<{item:Article}>("/api/admin/articles",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({requestId:operation.requestId,article:operation.article,originalSlug:operation.originalSlug,expectedRevision:operation.expectedRevision})});
+        if(operation.version!==formVersion.current){
+          saveAsNewRequest.current={requestId:crypto.randomUUID(),version:formVersion.current,originalSlug:item.slug,expectedRevision:item.revision,article:{...formRef.current,articleId:item.articleId,creationId:undefined,saveOperation:undefined,revision:item.revision,slug:item.slug,status:"draft",publishedAt:"",createdAt:item.createdAt}};
+          continue;
+        }
+        savedVersion.current=operation.version;original.current=item.slug;formRef.current=item;setForm(item);
+        saveQueue.current=createArticleSaveQueue(item.slug);saveAsNewRequest.current=null;
+        onSaved(item,close);return item;
+      }
+      return null;
+    }catch(cause){setSaveError(cause instanceof Error?cause.message:"另存失败");return null;}
+    finally{saveAsNewRunning.current=false;activeSaveRequests.current-=1;setSaving(false);}
+  }
+
   return <div className="editor">
+    {saveError&&<div className="workflow-error" role="alert"><span>{saveError}</span>
+      <button disabled={saving} onClick={()=>{void save(false);}}>重试保存</button>
+      <button disabled={saving} onClick={()=>{void saveAsNew();}}>另存为新文章</button>
+      <button onClick={async()=>{if(!window.confirm("当前输入尚未保存。打开最新文章将替换此页输入，是否继续？"))return;
+        try{const {items}=await jsonFetch<{items:Article[]}>("/api/admin/articles");const latest=items.find(item=>article.articleId?item.articleId===article.articleId:item.slug===original.current);if(!latest){setSaveError("文章已删除，请另存为新文章");return;}onClose();onSaved(latest,false);}catch(cause){setSaveError(cause instanceof Error?cause.message:"读取失败");}
+      }}>打开最新文章</button>
+    </div>}
     <div className="editor-head">
       <button onClick={returnToList}>← 返回</button>
       <div>
-        <span>{saving?"正在自动保存…":savedAt?`已自动保存 ${savedAt}`:"编辑已有内容时自动保存"}</span>
+        <span>{saveError?"保存失败":saving?"正在自动保存…":savedAt?`已自动保存 ${savedAt}`:"编辑已有内容时自动保存"}</span>
         <button className="admin-primary" onClick={()=>save(true)} disabled={saving}>
           {saving?<Loader2 className="spin" size={16}/>:<Check size={16}/>}
           保存并返回
