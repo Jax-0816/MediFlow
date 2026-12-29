@@ -2,12 +2,11 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { replaceAfterSuccessfulWrite } from "./admin/persistence";
-import { articleSchema, skillSchema, type Article, type Skill } from "./schemas";
+import { articleStore } from "./article-store";
+import { skillSchema, type Article, type Skill } from "./schemas";
 import { isPublished, safeJoin } from "./security";
 
 const ROOT = process.cwd();
-const ARTICLES = path.join(ROOT, "content/articles/posts");
 const SKILLS = path.join(ROOT, "content/skills");
 const DATA = path.join(ROOT, "data");
 
@@ -30,40 +29,17 @@ function compactSummary(input: unknown, name: string) {
 }
 
 export async function listArticles(includeUnpublished = false): Promise<Article[]> {
-  await fs.mkdir(ARTICLES, { recursive: true });
-  const files = (await fs.readdir(ARTICLES)).filter((file) => file.endsWith(".md"));
-  const values = await Promise.all(files.map(async (file) => {
-    const raw = await fs.readFile(safeJoin(ARTICLES, file), "utf8");
-    const parsed = matter(raw);
-    return articleSchema.parse({ ...parsed.data, body: parsed.content.trim(), channels: parsed.data.channels ?? undefined });
-  }));
+  const values=await articleStore.list();
   return values.filter((item) => includeUnpublished || isPublished(item.status, item.publishedAt)).sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt));
 }
 
 export async function getArticle(slug: string, includeUnpublished = false) {
-  const item = (await listArticles(includeUnpublished)).find((article) => article.slug === slug);
-  return item ?? null;
+  return (await listArticles(includeUnpublished)).find(article=>article.slug===slug)??null;
 }
 
-export async function saveArticle(input: unknown, originalSlug?: string) {
-  const article = articleSchema.parse(input);
-  const existing = await listArticles(true);
-  if (existing.some((item) => item.slug === article.slug && item.slug !== originalSlug)) throw new Error("Slug 已存在");
-  const file = safeJoin(ARTICLES, `${article.slug}.md`);
-  const superseded = originalSlug && originalSlug !== article.slug
-    ? safeJoin(ARTICLES, `${originalSlug}.md`)
-    : undefined;
-  const { body, ...meta } = article;
-  await replaceAfterSuccessfulWrite(
-    file,
-    superseded,
-    matter.stringify(`${body.trim()}\n`, meta),
-    {
-      write: atomicWrite,
-      remove: async (oldFile) => fs.rm(oldFile, { force: true }),
-    },
-  );
-  return article;
+// All article writers share the filesystem lock, revision checks and replaceAfterSuccessfulWrite in ArticleStore.
+export async function saveArticle(input:unknown,originalSlug?:string,expectedRevision?:string,operationId?:string){
+  return articleStore.save(input,originalSlug,expectedRevision,operationId);
 }
 
 export async function listSkills(includeUnpublished = false): Promise<Skill[]> {

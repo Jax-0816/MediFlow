@@ -46,11 +46,19 @@ export function resolveRepositoryRoot(moduleFilename, platform = process.platfor
   return pathApi.resolve(pathApi.dirname(moduleFilename), "..", "..");
 }
 
-export function developmentServerLaunch() {
+// Only fixed commands enter cmd.exe; repository paths stay in spawn's cwd.
+export function npmLaunch(action) {
+  if (action !== "install" && action !== "dev") throw new Error("不支持的启动动作。");
   return {
-    file: "npm.cmd",
-    args: ["run", "dev", "--", "--hostname", "127.0.0.1"],
+    file: "cmd.exe",
+    args: ["/d", "/s", "/c", action === "install"
+      ? "npm.cmd install"
+      : "npm.cmd run dev -- --hostname 127.0.0.1"],
   };
+}
+
+export function developmentServerLaunch() {
+  return npmLaunch("dev");
 }
 
 export function windowsProcessTreeStopCommand(pid) {
@@ -68,11 +76,12 @@ export async function waitForServer({
   fetchImpl = fetch,
   sleep = (duration) => new Promise((resolve) => setTimeout(resolve, duration)),
   now = Date.now,
+  shouldContinue = () => true,
 }) {
   const startedAt = now();
-  while (now() - startedAt <= timeoutMs) {
+  while (shouldContinue() && now() - startedAt <= timeoutMs) {
     try {
-      const response = await fetchImpl(url, { redirect: "manual" });
+      const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(Math.min(5000, timeoutMs)) });
       if (response.ok || (response.status >= 300 && response.status < 400)) return true;
     } catch {
       // The local development server is still starting.
@@ -124,7 +133,8 @@ export async function main() {
 
   if (decision.installDependencies) {
     console.log("首次运行：正在安装依赖，请保持网络连接……");
-    const installCode = await run("npm.cmd", ["install"], {
+    const install = npmLaunch("install");
+    const installCode = await run(install.file, install.args, {
       cwd: repositoryRoot,
       stdio: "inherit",
     });
@@ -139,7 +149,11 @@ export async function main() {
     shell: false,
   });
   let serverExited = false;
-  server.once("close", () => { serverExited = true; });
+  // Attach immediately: startup can fail before readiness polling completes.
+  const completion = new Promise((resolve) => {
+    server.once("error", (error) => { serverExited = true; resolve({ error }); });
+    server.once("close", (code) => { serverExited = true; resolve({ code: code ?? 1 }); });
+  });
   const stopServer = async () => {
     if (serverExited || !server.pid) return;
     const stop = windowsProcessTreeStopCommand(server.pid);
@@ -152,14 +166,15 @@ export async function main() {
   process.once("SIGINT", () => { void stopServer(); });
   process.once("SIGTERM", () => { void stopServer(); });
 
-  const ready = await waitForServer({
+  const ready = await Promise.race([waitForServer({
     url: healthUrl,
     timeoutMs: 60_000,
     intervalMs: 1_000,
-  });
+    shouldContinue: () => !serverExited,
+  }), completion.then(() => false)]);
   if (!ready) {
     await stopServer();
-    throw new Error("60 秒内未能启动服务。请检查上方日志，并确认 3000 端口未被其他程序占用。");
+    throw new Error("服务未能启动或已提前退出。请检查上方日志，并确认 3000 端口未被其他程序占用。");
   }
 
   spawn("explorer.exe", [adminUrl], {
@@ -169,11 +184,9 @@ export async function main() {
   }).unref();
   console.log(`MediFlow 已在 ${adminUrl} 就绪。关闭此窗口会停止本地服务。`);
 
-  const exitCode = await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.once("close", (code) => resolve(code ?? 1));
-  });
-  if (exitCode !== 0) throw new Error(`MediFlow 服务已退出（退出码 ${exitCode}）。`);
+  const result = await completion;
+  if (result.error) throw result.error;
+  if (result.code !== 0) throw new Error(`MediFlow 服务已退出（退出码 ${result.code}）。`);
 }
 
 const invokedDirectly = process.argv[1]

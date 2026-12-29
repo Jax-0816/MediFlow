@@ -2,7 +2,7 @@
 
 import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter,useSearchParams } from "next/navigation";
 import { ChevronRight,Clapperboard,FileText,Plus,Search } from "lucide-react";
 import { ArticleEditor } from "@/components/admin/workspaces/production/ArticleEditor";
 import { LoadErrorState,LoadingState } from "@/components/admin/shared/AsyncState";
@@ -38,6 +38,10 @@ const blankArticle=():Article=>({
 
 export function ProductionHome(){
   const router=useRouter();
+  const searchParams=useSearchParams();
+  const routeArticleId=searchParams.get("articleId")||searchParams.get("articleSlug");
+  const [routeError,setRouteError]=useState("");
+  const [editorEpoch,setEditorEpoch]=useState(0);
   const videoLauncher=useRef(createVideoProjectLauncher(
     (url,options)=>jsonFetch<VideoProjectResponse>(url,options),
   )).current;
@@ -74,6 +78,16 @@ export function ProductionHome(){
     void loadWorkspace();
   },[]);
 
+  useEffect(()=>{
+    if(initialState!=="ready"||!routeArticleId)return;
+    const selected=articles.find(item=>item.articleId===routeArticleId||item.slug===routeArticleId);
+    // Route selection synchronizes the loaded server list into the explicitly requested editor.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if(selected){setEditing(selected);setRouteError("");}else setRouteError("这篇文章已删除或改名，当前队列仍可使用。");
+    // Resolve only when the route changes; ongoing editor saves own their state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[routeArticleId,initialState]);
+
   if(initialState==="loading")return <LoadingState label="正在加载内容生产工作区"/>;
   if(initialState==="error")return <LoadErrorState message={initialError} onRetry={()=>{void loadWorkspace()}}/>;
 
@@ -81,6 +95,7 @@ export function ProductionHome(){
     const originalEditingSlug=editing?.slug||"";
     setArticles(items=>reconcileSavedArticle(items,article,originalEditingSlug));
     setEditing(close?null:article);
+    if(close&&routeArticleId)router.replace("/admin/production");
   }
 
   async function createVideo(article:Article){
@@ -98,8 +113,9 @@ export function ProductionHome(){
 
   if(editing){
     return <ArticleEditor
+      key={editorEpoch}
       article={editing}
-      onClose={()=>setEditing(null)}
+      onClose={()=>{setEditorEpoch(value=>value+1);setEditing(null);if(routeArticleId)router.replace("/admin/production");}}
       onSaved={applySavedArticle}
       calendar={calendar}
       onCalendarChange={setCalendar}
@@ -144,6 +160,7 @@ export function ProductionHome(){
         <Link className="admin-primary" href="/admin/production/create"><Plus size={17}/>AI 创作</Link>
       </div>}
     />
+    {routeError&&<p role="alert">{routeError}</p>}
     <section className="content-overview" aria-label="内容生产概览">
       {overview.map(([label,value,copy])=><article key={label}>
         <span>{label}</span>

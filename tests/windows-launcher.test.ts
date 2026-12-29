@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   decideStartup,
+  npmLaunch,
   developmentServerLaunch,
   isSupportedNodeVersion,
   parseNodeVersion,
@@ -27,9 +28,11 @@ describe("Windows launcher core", () => {
 
   it("binds the development server to loopback and stops only its process tree", () => {
     expect(developmentServerLaunch()).toEqual({
-      file: "npm.cmd",
-      args: ["run", "dev", "--", "--hostname", "127.0.0.1"],
+      file: "cmd.exe",
+      args: ["/d", "/s", "/c", "npm.cmd run dev -- --hostname 127.0.0.1"],
     });
+    expect(npmLaunch("install").args.at(-1)).toBe("npm.cmd install");
+    expect(() => npmLaunch("install & arbitrary-command")).toThrow();
     expect(windowsProcessTreeStopCommand(4242)).toEqual({
       file: "taskkill.exe",
       args: ["/PID", "4242", "/T", "/F"],
@@ -94,6 +97,13 @@ describe("Windows launcher core", () => {
     })).resolves.toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(3);
     expect(sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops readiness checks when the child exits", async () => {
+    const fetchImpl = vi.fn();
+    await expect(waitForServer({url:"http://localhost:3000/admin", timeoutMs:1000,
+      intervalMs:10, fetchImpl, shouldContinue:()=>false})).resolves.toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("stops polling after the readiness deadline", async () => {

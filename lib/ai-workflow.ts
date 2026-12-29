@@ -51,7 +51,8 @@ export function reconcileDraftIdentityForLineage(
   identity:DraftIdentity|null,
   change:DraftLineageChange,
 ){
-  return change==="downstream"?identity:null;
+  void change;
+  return identity;
 }
 
 export function resolveDraftIdentity(

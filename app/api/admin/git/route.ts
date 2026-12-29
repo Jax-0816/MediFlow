@@ -35,7 +35,7 @@ export async function GET(){
   }
   try{
     const {stdout}=await exec("git",["status","--porcelain","--untracked-files=all"],{cwd:process.cwd(),timeout:3000});
-    const lines=stdout.trim()?stdout.trim().split("\n"):[];
+    const lines=stdout.trim()?stdout.trimEnd().split("\n"):[];
     const generatedCount=lines.filter(line=>isGeneratedPath(normalizeStatusPath(line))).length;
     const syncableCount=lines.length-generatedCount;
     return Response.json({

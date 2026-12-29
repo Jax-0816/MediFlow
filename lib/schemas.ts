@@ -9,6 +9,10 @@ const slug = z.string().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug
 const isoDate = z.string().datetime().or(z.literal(""));
 
 export const articleSchema = z.object({
+  articleId: z.string().uuid().optional(),
+  creationId: z.string().uuid().optional(),
+  saveOperation: z.string().uuid().optional(),
+  revision: z.string().max(128).optional(),
   title: z.string().min(2).max(120),
   slug,
   summary: z.string().min(10).max(320),
